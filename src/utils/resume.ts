@@ -5,7 +5,7 @@ export const PROFESSIONS: Profession[] = ['developer', 'designer'];
 
 // Проекты в резюме: эти же наборы использует печатная версия.
 export const RESUME_PROJECT_SLUGS: Record<Profession, string[]> = {
-  developer: ['pbcomponents', 'pbstyles', 'tailwind-dictionary', 'mixin-dictionary'],
+  developer: ['tokenbook', 'pbcomponents', 'pbstyles', 'tailwind-dictionary', 'mixin-dictionary'],
   designer: ['pbcomponents', 'pbstyles', 'bank-money-time', 'shake-to-mind'],
 };
 

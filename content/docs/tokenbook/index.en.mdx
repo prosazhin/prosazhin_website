@@ -1,0 +1,34 @@
+---
+title: Tokenbook
+description: A DTCG design token catalog with live previews, theme comparisons, and usage rules.
+---
+
+Tokenbook builds a documentation site from [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) JSON files. Use the catalog to find a token by name or value, preview it, follow its references, and compare the resolved values in light and dark themes.
+
+In the pbstyles example, the `component.button.fill` card shows the primary button fill and its reference to `color.primary.300`. The value changes with the theme while the component keeps using the same token name. Markdown rules explain where to use that fill and which text color to pair with it.
+
+[npm](https://www.npmjs.com/package/tokenbook) · [GitHub](https://github.com/prosazhin/tokenbook) · [Example using pbstyles tokens](https://github.com/prosazhin/tokenbook/tree/main/examples/pbstyles)
+
+## Quick start
+
+Use Node.js 22.22.0 or later, Next.js 16.4.6 or later, and React and React DOM 19.2 or later in the 19.x series. Install the dependencies in your project folder and run the setup wizard.
+
+```bash
+npm install tokenbook next react react-dom
+npx tokenbook init
+```
+
+The wizard creates starter files and opens the setup in your browser. To configure the project in your terminal, run `npx tokenbook init --terminal`. After setup, run `npx tokenbook dev` to open the catalog with editors for tokens, rules, and settings.
+
+<Cards>
+  <Card
+    title='Tokens and themes'
+    href='/docs/tokenbook/tokens-and-themes'
+    description='A working DTCG example with two themes, a contrast check, and CSS export.'
+  />
+  <Card
+    title='Catalog workflow and publishing'
+    href='/docs/tokenbook/workflow'
+    description='Rules, imports, CI checks, static hosting, Next.js, and MCP.'
+  />
+</Cards>

@@ -1,4 +1,4 @@
 {
   "title": "Documentation",
-  "pages": ["pbcomponents", "pbstyles", "mixin-dictionary", "tailwind-dictionary"]
+  "pages": ["tokenbook", "pbcomponents", "pbstyles", "mixin-dictionary", "tailwind-dictionary"]
 }

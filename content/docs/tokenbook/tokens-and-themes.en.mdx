@@ -1,0 +1,93 @@
+---
+title: Tokens and themes
+description: Connect base DTCG tokens, add a dark theme, and export CSS custom properties.
+---
+
+## Base tokens
+
+Save the shared palette in `tokens/colors.json`. It stores the colors both themes will reference.
+
+```json
+{
+  "color": {
+    "$type": "color",
+    "palette": {
+      "white": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
+      "ink": { "$value": { "colorSpace": "srgb", "components": [0.09, 0.1, 0.13] } }
+    }
+  }
+}
+```
+
+Create `tokens/themes/light.json` for the light theme. The `color.surface.page` and `color.text.primary` tokens describe what each color is for and reference the palette.
+
+```json
+{
+  "color": {
+    "$type": "color",
+    "surface": {
+      "page": { "$value": "{color.palette.white}" }
+    },
+    "text": {
+      "primary": { "$value": "{color.palette.ink}" }
+    }
+  }
+}
+```
+
+In `tokens/themes/dark.json`, change the color references. Both themes use the same token names.
+
+```json
+{
+  "color": {
+    "$type": "color",
+    "surface": {
+      "page": { "$value": "{color.palette.ink}" }
+    },
+    "text": {
+      "primary": { "$value": "{color.palette.white}" }
+    }
+  }
+}
+```
+
+## Catalog configuration
+
+In `tokenbook.config.json`, set the shared palette, the files for both themes, and a pair for the contrast check. All paths are relative to the config file.
+
+```json
+{
+  "title": "Design system",
+  "locale": "en",
+  "source": ["tokens/colors.json"],
+  "themes": {
+    "light": ["tokens/themes/light.json"],
+    "dark": ["tokens/themes/dark.json"]
+  },
+  "contrast": [{ "text": "color.text.primary", "background": "color.surface.page" }],
+  "generate": [{ "format": "css", "path": "styles/tokens.css" }]
+}
+```
+
+```bash
+npx tokenbook check --strict
+npx tokenbook audit
+npx tokenbook dev
+```
+
+Open `/tokens/?token=color.text.primary` in the local catalog. Switch themes on the token card and follow the reference to the palette color. The Audit page shows the contrast between the text and the page background in both themes.
+
+## Export styles
+
+On the CSS page in the local catalog, copy the output or save it to the `styles/tokens.css` path configured in `generate`. Import the file in your app and use the custom properties in your styles.
+
+```css
+body {
+  color: var(--color-text-primary);
+  background: var(--color-surface-page);
+}
+```
+
+The first theme in the config supplies the values in `:root`. To switch to the dark theme, set `data-theme="dark"` on the root element. Tokenbook can also generate a Tailwind CSS 4 theme and files for SCSS, Less, SwiftUI, and Android.
+
+[Catalog workflow and publishing](/docs/tokenbook/workflow) · [Configuration reference on GitHub](https://github.com/prosazhin/tokenbook#configuration)

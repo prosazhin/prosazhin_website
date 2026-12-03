@@ -1,0 +1,93 @@
+---
+title: Токены и темы
+description: Как подключить базовые DTCG-токены, добавить тёмную тему и получить CSS-переменные.
+---
+
+## Базовые токены
+
+Запишите общую палитру в `tokens/colors.json`. Она хранит цвета, к которым будут обращаться обе темы.
+
+```json
+{
+  "color": {
+    "$type": "color",
+    "palette": {
+      "white": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
+      "ink": { "$value": { "colorSpace": "srgb", "components": [0.09, 0.1, 0.13] } }
+    }
+  }
+}
+```
+
+Для светлой темы создайте `tokens/themes/light.json`. Токены `color.surface.page` и `color.text.primary` описывают назначение цвета и ссылаются на палитру.
+
+```json
+{
+  "color": {
+    "$type": "color",
+    "surface": {
+      "page": { "$value": "{color.palette.white}" }
+    },
+    "text": {
+      "primary": { "$value": "{color.palette.ink}" }
+    }
+  }
+}
+```
+
+В `tokens/themes/dark.json` поменяйте только ссылки на цвета. Имена токенов останутся одинаковыми в обеих темах.
+
+```json
+{
+  "color": {
+    "$type": "color",
+    "surface": {
+      "page": { "$value": "{color.palette.ink}" }
+    },
+    "text": {
+      "primary": { "$value": "{color.palette.white}" }
+    }
+  }
+}
+```
+
+## Конфигурация каталога
+
+В `tokenbook.config.json` укажите общую палитру, файлы обеих тем и пару для проверки контраста. Все пути отсчитываются от папки с конфигом.
+
+```json
+{
+  "title": "Дизайн-система",
+  "locale": "ru",
+  "source": ["tokens/colors.json"],
+  "themes": {
+    "light": ["tokens/themes/light.json"],
+    "dark": ["tokens/themes/dark.json"]
+  },
+  "contrast": [{ "text": "color.text.primary", "background": "color.surface.page" }],
+  "generate": [{ "format": "css", "path": "styles/tokens.css" }]
+}
+```
+
+```bash
+npx tokenbook check --strict
+npx tokenbook audit
+npx tokenbook dev
+```
+
+В локальном каталоге откройте `/tokens/?token=color.text.primary`. В карточке переключите тему и проследите ссылку от текста к цвету палитры. На странице аудита можно проверить контраст текста на фоне страницы в обеих темах.
+
+## Экспорт стилей
+
+На странице «CSS» в локальном каталоге можно скопировать результат или сохранить его в `styles/tokens.css` по пути из `generate`. Подключите файл в своём приложении и используйте переменные в стилях:
+
+```css
+body {
+  color: var(--color-text-primary);
+  background: var(--color-surface-page);
+}
+```
+
+Первая тема из конфига задаёт значения в `:root`. Для тёмной темы установите `data-theme="dark"` на корневом элементе страницы. Кроме CSS, Tokenbook генерирует тему Tailwind CSS 4 и файлы для SCSS, Less, SwiftUI и Android.
+
+[Работа с каталогом и публикация](/docs/tokenbook/workflow) · [Поля конфигурации на GitHub](https://github.com/prosazhin/tokenbook/blob/main/README.ru.md#настройка)

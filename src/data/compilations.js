@@ -7,6 +7,11 @@ const compilations = [
     create: '2026-03-29',
     tags: ['ai', 'dev', 'tooling'],
     links: [
+      'L1RNX1lNgyV-YSOcrd26D',
+      '1Sx5YsD_a9zszZA5WQ3Xy',
+      'H0tMq9CTg97ew2i7sUUgC',
+      'Pugh40n0v5GOnpMEE29PM',
+      'jTLtSz5M6j-CEmD8-Mm9O',
       'rXLsGM5VGmsCMt55NK3IDg',
       'EtsbBJOcxabktpXbUmx3Wz',
       'pkCeXhGDm3yPObVfww8Q',

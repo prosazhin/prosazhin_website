@@ -39,6 +39,22 @@ const posts = [
     create: '2020-02-21',
     tags: ['Design', 'Development'],
   },
+  {
+    url: 'https://www.designsystemscollective.com/a-tailwind-css-theme-from-design-tokens-in-one-command-b6095c4fc1f5',
+    title: 'A Tailwind CSS theme from design tokens in one command',
+    description:
+      'Build light and dark Tailwind CSS themes from Figma design tokens with tailwind-dictionary.',
+    create: '2026-10-27',
+    tags: ['Design', 'Frontend', 'Figma'],
+  },
+  {
+    url: 'https://habr.com/ru/articles/1101166/',
+    title: 'Тема Tailwind CSS из дизайн-токенов одной командой',
+    description:
+      'Как собрать светлую и тёмную темы Tailwind CSS из дизайн-токенов Figma с помощью пакета tailwind-dictionary.',
+    create: '2026-10-29',
+    tags: ['Design', 'Frontend', 'Figma'],
+  },
 ];
 
 export default posts;

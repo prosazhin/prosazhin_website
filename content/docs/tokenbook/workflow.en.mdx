@@ -1,0 +1,68 @@
+---
+title: Catalog workflow and publishing
+description: Write usage rules, import tokens, run CI checks, and publish the catalog.
+---
+
+## Usage rules alongside tokens
+
+Run `npx tokenbook dev` to edit token values and usage rules from the catalog. Tokenbook writes edits to the project files, so you can review them in Git alongside component changes.
+
+Put shared rules in `rules/index.md`. Name rules for a specific token after its full path. For example, in the [two-theme example](/docs/tokenbook/tokens-and-themes), `rules/color.text.primary.md` can describe which background to use:
+
+```markdown
+# Primary text
+
+Use {color.text.primary} for primary text on {color.surface.page}.
+```
+
+References in braces open the corresponding token cards. To add standalone pages such as a color guide, put Markdown files in `pages/`.
+
+## Import tokens
+
+If your colors already exist as CSS custom properties, you can import them:
+
+```bash
+npx tokenbook import css ./styles/theme.css --out tokens/imported
+```
+
+The import creates DTCG JSON. Add the imported base files to `source` and add the override files to the corresponding themes. The `import` command also accepts `tokens-studio`, `figma-variables`, and `yaml`.
+
+## Checks and changes
+
+| Command                         | When to run it                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `npx tokenbook check --strict`  | Run in CI before building. It validates types, values, and references. Warnings also produce a nonzero exit code.               |
+| `npx tokenbook audit`           | Run after changing palettes or scales. It checks contrast for configured pairs and flags issues in token values.                |
+| `npx tokenbook usage ./src`     | Run before removing or renaming a token. It looks for CSS variable references and matches against hard-coded values.            |
+| `npx tokenbook diff --git HEAD` | Run before committing. It compares current tokens with the version in Git. Add `--record` to save the changes to the changelog. |
+
+## Publishing
+
+**Standalone static site.** Build the site and upload the contents of `tokenbook-static/` to your host. For a subpath such as `/design-tokens/`, build with `--base-path /design-tokens`.
+
+```bash
+npx tokenbook build
+```
+
+**Existing Next.js app.** Create an App Router route such as `app/design-tokens/[[...slug]]/page.tsx`.
+
+```tsx
+import { createTokenbook } from 'tokenbook/next';
+
+const tokenbook = createTokenbook({
+  config: 'tokenbook.config.json',
+  route: '/design-tokens',
+});
+
+export const generateStaticParams = tokenbook.generateStaticParams;
+export const generateMetadata = tokenbook.generateMetadata;
+export default tokenbook.Page;
+```
+
+## AI context and MCP
+
+The static build includes `DESIGN.md`, `tokens.json`, `tokens.md`, `llms.txt`, and `llms-full.txt` by default. Find their links on the AI Context page. To generate those files separately, run `npx tokenbook context --out public/tokens`.
+
+For MCP queries, build the catalog and run `npx tokenbook start --port 8080` on a Node.js host. Connect to `/mcp` from a client that supports MCP over HTTP. The agent can look up tokens by name, inspect their values across themes, and check contrast.
+
+[Full guide on GitHub](https://github.com/prosazhin/tokenbook) · [pbstyles example project](https://github.com/prosazhin/tokenbook/tree/main/examples/pbstyles)

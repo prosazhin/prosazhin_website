@@ -1,0 +1,34 @@
+---
+title: Tokenbook
+description: Каталог дизайн-токенов DTCG с живыми образцами, сравнением тем и правилами использования.
+---
+
+Tokenbook собирает сайт документации из [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) JSON-файлов. В каталоге можно найти токен по имени или значению, увидеть его в интерфейсе, проследить цепочку ссылок и сравнить итоговые значения в светлой и тёмной темах.
+
+Например, в демонстрационной дизайн-системе pbstyles карточка `component.button.fill` показывает цвет основной кнопки и ссылку на `color.primary.300`. При смене темы значение меняется, а имя токена в компоненте остаётся прежним. Правила в Markdown объясняют, где применять этот цвет и с каким цветом текста его сочетать.
+
+[npm](https://www.npmjs.com/package/tokenbook) · [GitHub](https://github.com/prosazhin/tokenbook) · [Пример на токенах pbstyles](https://github.com/prosazhin/tokenbook/tree/main/examples/pbstyles)
+
+## Быстрый старт
+
+Используйте Node.js от 22.22.0, Next.js от 16.4.6 и React и React DOM версии 19.2 или новее в линейке 19.x. В папке проекта установите зависимости и запустите мастер:
+
+```bash
+npm install tokenbook next react react-dom
+npx tokenbook init
+```
+
+Мастер создаст стартовые файлы и откроет настройку в браузере. Для настройки в терминале используйте `npx tokenbook init --terminal`. После настройки запустите `npx tokenbook dev`, чтобы открыть каталог с редактором токенов, правил и конфигурации.
+
+<Cards>
+  <Card
+    title='Токены и темы'
+    href='/docs/tokenbook/tokens-and-themes'
+    description='Готовый пример DTCG, две темы, проверка контраста и экспорт CSS.'
+  />
+  <Card
+    title='Работа с каталогом и публикация'
+    href='/docs/tokenbook/workflow'
+    description='Правила, импорт, проверки в CI, статический сайт, Next.js и MCP.'
+  />
+</Cards>

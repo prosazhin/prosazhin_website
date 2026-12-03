@@ -1,0 +1,68 @@
+---
+title: Работа с каталогом и публикация
+description: Правила использования токенов, импорт, проверки в CI и способы публикации.
+---
+
+## Правила рядом с токенами
+
+В режиме `npx tokenbook dev` можно менять значения токенов и правила из интерфейса. Tokenbook записывает правки в файлы проекта, так что их можно посмотреть в Git и отправить на ревью вместе с изменениями компонентов.
+
+Общие правила положите в `rules/index.md`, а правила конкретного токена — в файл с его полным именем. Например, в `rules/color.text.primary.md` из [примера с двумя темами](/docs/tokenbook/tokens-and-themes) можно описать допустимый фон:
+
+```markdown
+# Основной текст
+
+Используйте {color.text.primary} для основного текста на {color.surface.page}.
+```
+
+Ссылки в фигурных скобках открывают карточки токенов. Для отдельных страниц, например руководства по цвету, создайте Markdown-файлы в `pages/`.
+
+## Импорт токенов
+
+Если цвета уже записаны как CSS-переменные, можно начать с них:
+
+```bash
+npx tokenbook import css ./styles/theme.css --out tokens/imported
+```
+
+Импорт создаёт DTCG JSON. Подключите базовые файлы импорта в `source`, а файлы с переопределениями — в соответствующие темы. Для других источников команда `import` принимает форматы `tokens-studio`, `figma-variables` и `yaml`.
+
+## Проверки и изменения
+
+| Команда                         | Когда запускать                                                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx tokenbook check --strict`  | В CI перед сборкой. Проверяет типы, значения и ссылки. Предупреждения тоже дают ненулевой код выхода.                                  |
+| `npx tokenbook audit`           | При изменении палитры или шкал. Проверяет настроенные пары на контраст и показывает проблемы в значениях токенов.                      |
+| `npx tokenbook usage ./src`     | Перед удалением или переименованием токена. Ищет обращения к CSS-переменным и совпадения с вручную заданными значениями.               |
+| `npx tokenbook diff --git HEAD` | Перед коммитом. Показывает разницу между текущими токенами и версией в Git. Добавьте `--record`, чтобы записать её в журнал изменений. |
+
+## Публикация
+
+**Отдельный статический сайт.** Запустите сборку и загрузите содержимое `tokenbook-static/` на хостинг. Если каталог доступен по вложенному адресу, например `/design-tokens/`, задайте `--base-path /design-tokens` при сборке.
+
+```bash
+npx tokenbook build
+```
+
+**В существующем Next.js-приложении.** Создайте маршрут App Router, например `app/design-tokens/[[...slug]]/page.tsx`:
+
+```tsx
+import { createTokenbook } from 'tokenbook/next';
+
+const tokenbook = createTokenbook({
+  config: 'tokenbook.config.json',
+  route: '/design-tokens',
+});
+
+export const generateStaticParams = tokenbook.generateStaticParams;
+export const generateMetadata = tokenbook.generateMetadata;
+export default tokenbook.Page;
+```
+
+## Контекст для ИИ и MCP
+
+Статическая сборка по умолчанию содержит `DESIGN.md`, `tokens.json`, `tokens.md`, `llms.txt` и `llms-full.txt`. Ссылки на них доступны на странице «Контекст для ИИ». Чтобы сохранить те же файлы отдельно, запустите `npx tokenbook context --out public/tokens`.
+
+Для запросов через MCP соберите каталог и запустите `npx tokenbook start --port 8080` на хостинге с Node.js. Подключите `/mcp` в клиенте с поддержкой MCP по HTTP. Агент сможет найти токен по имени, посмотреть его значения в темах или проверить контраст.
+
+[Полное руководство на GitHub](https://github.com/prosazhin/tokenbook/blob/main/README.ru.md) · [Пример проекта pbstyles](https://github.com/prosazhin/tokenbook/tree/main/examples/pbstyles)

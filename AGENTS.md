@@ -1,138 +1,75 @@
 # AGENTS.md
 
-## Обзор проекта
+## Проект
 
-Персональный сайт [prosazhin.dev](https://prosazhin.dev) — мультиязычный (ru/en) портфолио-сайт на Next.js App Router со статическими данными из `src/data/`.
+[prosazhin.dev](https://prosazhin.dev) — портфолио, веб-резюме и документация open source библиотек на русском и английском языках. Контент хранится в `src/data/`, словарях i18next и MDX.
 
-## Технологический стек
+Node.js 24.x, Next.js 16 (App Router), React 19, TypeScript 6 в strict mode и JavaScript, Tailwind CSS 4, `@prosazhin/pbstyles`, `@prosazhin/pbcomponents` 2.x, Fumadocs. Версии пакетов смотри в `package.json` и `package-lock.json`. Сборка для Vercel использует Webpack и `output: 'standalone'` из `next.config.mjs`.
 
-- **Framework:** Next.js 16 (App Router, Server Components)
-- **Language:** TypeScript 5.9 + JavaScript (`.jsx` для страниц и data-файлов)
-- **React:** 19
-- **Styling:** Tailwind CSS 4 + @prosazhin/pbstyles (кастомная тема)
-- **UI:** @prosazhin/pbcomponents 2.x (Popover, Tooltip, Toggle и др.), @heroicons/react, clsx
-- **Docs:** fumadocs (MDX в `content/docs/`)
-- **i18n:** i18next + react-i18next (локаль в cookie)
-- **Deploy:** Vercel (standalone output)
-- **Node.js:** 24.x
+## Структура
 
-## Структура проекта
+| Путь                                            | Назначение                                                                                                                                                 |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/layout.jsx`                            | Общий layout, язык, тема, провайдеры, шапка и подвал                                                                                                       |
+| `src/app/(site)/`                               | Резюме разработчика (`/`) и дизайнера (`/designer`), проекты, сотрудничество, дизайн-система, демо Tailwind Dictionary, заметки, ссылки, приватность и 404 |
+| `src/app/docs/` · `src/lib/docs-source.ts`      | Страницы `/docs/*`, навигация Fumadocs, MDX-источник и обработанный Markdown                                                                               |
+| `src/app/api/cv/route.ts`                       | Редирект 307 на готовый PDF по `role` и `lang`                                                                                                             |
+| `src/app/api/search/route.ts`                   | Поиск по документации Fumadocs                                                                                                                             |
+| `src/app/llms.txt/` · `src/app/llms-full.txt/`  | Текстовый указатель и расширенная выгрузка контента                                                                                                        |
+| `src/components/` · `src/hooks/` · `src/utils/` | Общие компоненты, хуки и утилиты                                                                                                                           |
+| `src/i18n/` · `src/proxy.ts`                    | Словари и выбор языка запроса                                                                                                                              |
+| `src/styles/`                                   | Глобальная тема, стили документации и печатного резюме                                                                                                     |
 
-```
-src/
-├── app/                   # Страницы (App Router)
-│   ├── layout.jsx         # Root layout
-│   ├── page.jsx           # Главная
-│   ├── career/            # Карьера
-│   ├── posts/             # Заметки
-│   ├── projects/          # Проекты
-│   ├── links/             # Ссылки
-│   ├── privacy/           # Политика обработки персональных данных (152-ФЗ)
-│   ├── (matrix)/          # Route group — матрицы компетенций (designer, developer)
-│   ├── api/cv/            # API: генерация PDF резюме
-│   ├── not-found.jsx      # 404
-│   └── [...not-found]/    # Catch-all 404
-├── components/            # React-компоненты
-│   ├── aside/             # Боковая панель
-│   └── cv/                # Компоненты PDF-резюме
-├── data/                  # Статические данные (JS)
-├── hooks/                 # Custom React hooks
-├── i18n/                  # Конфигурация i18next + locales (ru, en)
-├── styles/                # globals.css (Tailwind + @prosazhin/pbstyles)
-├── utils/                 # Утилиты (formatter, get-metadata, get-query, get-locale, set-locale-cookie)
-├── proxy.ts               # i18n middleware (cookie NEXT_LOCALE)
-└── types.ts               # TypeScript типы
-```
+Карьера и матрицы компетенций входят в веб-резюме. Якоря `#career` и `#matrix` находятся в `src/components/resume/index.jsx`.
+
+## Данные и переводы
+
+- В `src/data/` лежат даты, роли, стек, ссылки и метаданные. Локализованные заголовки и описания хранятся в `src/i18n/locales/{ru,en}/`. Обновляй обе локали. Проекты связываются по `slug`, карьера и навыки по `type`, оценки компетенций по `id`.
+- `getLocale()` читает `x-locale`, затем `NEXT_LOCALE`, по умолчанию использует `ru`. На страницах `src/proxy.ts` принимает `?lang=ru` и `?lang=en`, передаёт `x-locale` и сохраняет cookie. API и маршруты с точкой в пути исключены из matcher.
+- `initTranslations(locale)` возвращает `{ t, resources }` для серверных компонентов. Общий `TranslationsProvider` получает `common` и `pages`. Данные остальных namespaces передавай клиентским компонентам из сервера по мере необходимости.
+- Тема берётся из cookie `THEME` через `getTheme()` и задаётся на `html` через `data-theme` и класс `dark`.
+
+## Резюме и PDF
+
+- Веб-резюме использует `src/components/resume/`, печатный шаблон — `src/components/cv/PrintableResume.jsx` и `src/styles/cv-print.css`. `src/utils/resume.ts` задаёт профессии, фильтрацию карьеры и навыков, группировку опыта и набор проектов для каждой роли.
+- Четыре PDF лежат в `public/resume/cv-{ru,en}-{developer,designer}.pdf`. Генератор `scripts/generate-resumes.tsx` собирает HTML из тех же данных, встраивает Inter из `@fontsource/inter` и печатает через Playwright Chromium.
+- После изменений в списке `scripts/resume-sources.ts` запусти `npm run resume:generate`. Сохраняй изменившиеся PDF вместе с `scripts/resume/sources.sha256`. `npm run resume:check` сравнивает хеш исходников и запускается первым в pre-commit.
+- Для публичного сайта и текстовых маршрутов используй основной экспорт `src/data/contacts.js`. `cvContacts` включает телефон для печатного PDF. Ссылки на внешние резюме в текстовых маршрутах берутся из `src/data/resume-profiles.js`.
+
+## Документация и текстовые маршруты
+
+- Разделы в `content/docs/` — `tokenbook`, `pbcomponents`, `pbstyles`, `mixin-dictionary`, `tailwind-dictionary`. У каждой страницы есть пара `.mdx` и `.en.mdx`. При добавлении или перемещении страниц проверь `meta.json` и `meta.en.json`. `docsSource` проверяет совпадение slug между языками.
+- API `pbcomponents` описан в `src/components/docs/component-reference.ts`. Эти данные используют `ComponentAPI`, живые примеры `ComponentShowcase` и `llms-full.txt`.
+- Страницы `playground.mdx` и `playground.en.mdx` для tailwind-dictionary и mixin-dictionary используют `TokensPlayground` из `src/components/docs/playground/`. Параметр `packageName` выбирает генератор, который загружается лениво в браузере. Превью работает в `iframe` с `sandbox`.
+- `/llms.txt` — краткий указатель, `/llms-full.txt` — карьера, навыки, сотрудничество, проекты и MDX-документация с API компонентов. Оба формируются на запрос из тех же данных, что страницы. Язык берут из `?lang=ru` или `?lang=en`, без параметра и при неизвестном значении отвечают по-русски. Ответы содержат `Content-Type: text/plain; charset=utf-8` и `Content-Language`.
+- При правке выгрузки MDX смотри `includeProcessedMarkdown` в `src/lib/docs-source.ts` и обработку компонентов в `src/app/llms-full.txt/route.js`. Прогони оба текстовых маршрута в RU и EN. Если dev-сервер отдаёт старый Markdown, проверь на свежем процессе или сборке.
 
 ## Соглашения по коду
 
-### Именование файлов
+- Server Components по умолчанию. Клиентские помечай `'use client'`. Компоненты экспортируются по умолчанию. Route Handlers экспортируют методы `GET`, `POST` и т. п. по имени.
+- Имена компонентов в PascalCase, утилит, хуков и файлов данных в kebab-case. Используй alias `@/*` для импортов из `src/`. Prettier сортирует импорты и Tailwind-классы.
+- Используй утилиты Tailwind и тему `@prosazhin/pbstyles/styles/tailwind/theme.css`. Условные классы собирай через `clsx`. Сохраняй принятые в компоненте брейкпоинты и `print:`-варианты.
+- Общие типы находятся в `src/types.ts`. Типы для конкретного модуля могут лежать рядом с реализацией.
+- ESLint 9 использует конфигурации Next.js Core Web Vitals и TypeScript. `lint-staged` форматирует staged-файлы и запускает ESLint для `.ts` и `.tsx`. Сообщения коммитов проверяет `commitlint` по Conventional Commits.
 
-- Компоненты: **PascalCase** (`Header.tsx`, `MatrixBanner.tsx`)
-- Утилиты/хуки: **kebab-case** (`get-metadata.ts`, `use-hash.ts`)
-- Данные: **kebab-case** (`skills.js`, `nav.js`)
-- Страницы: `page.jsx`, `layout.jsx`
+## SEO и приватность
 
-### Компоненты
-
-- Server Components по умолчанию (async функции)
-- Client Components помечаются `'use client'` в начале файла
-- Default export для компонентов
-- Named export для утилит, типов и API-методов
-- Для части UI-компонентов из `@prosazhin/pbcomponents` используется compound API
-
-### Импорты
-
-- Абсолютные пути через alias `@/*` → `./src/*`
-- Порядок: внешние пакеты → внутренние компоненты → утилиты → типы
-- Сортировка автоматически через `prettier-plugin-organize-imports`
-
-### Стилизация
-
-- Tailwind CSS utility-классы, без CSS Modules
-- Кастомная тема из `@prosazhin/pbstyles/styles/tailwind/theme.css`
-- Условные классы через `clsx`
-- Responsive: `desktop:`, `max-xs:`, `sm-min:`, `md-min:`, `lg-min:`, `xl:`
-- Print-стили: `print:hidden`, `print:block`
-
-### TypeScript
-
-- Strict mode включён
-- Все типы определены в `src/types.ts`
-- Суффикс `Type` для типов (`LangType`, `TagType`, `ProjectType`)
-
-## Работа с данными
-
-- `src/data/` — статические данные в JS-файлах: `nav.js`, `skills.js`, `career.js`, `contacts.js`, `posts.js`, `projects.js`, `links.js`, `compilations.js`, `tags.js`, `matrix.js`
-
-## Документация библиотек
-
-- MDX-страницы: `content/docs/<библиотека>/*.mdx` (ru) и `*.en.mdx` (en) — каждую правку делать в обоих языках; навигация в `meta.json` / `meta.en.json`
-- pbcomponents: справочник API — `src/components/docs/component-reference.ts`, живые примеры — `src/components/docs/ComponentShowcase.tsx`
-- Плейграунды: страницы `content/docs/{tailwind-dictionary,mixin-dictionary}/playground.mdx` (+ `.en.mdx`), компонент `src/components/docs/playground/` (проп `packageName`) — запускает `generate()` из `tailwind-dictionary/generate` или `mixin-dictionary/generate` в браузере (грузятся лениво), превью в `iframe` с `sandbox`
-
-## Интернационализация
-
-- Два языка: `ru` (default), `en`
-- Локаль хранится в cookie `NEXT_LOCALE`; чтение на сервере: `getLocale()` из `src/utils/get-locale.ts`
-- Middleware: `src/proxy.ts` (установка cookie по умолчанию)
-- Переводы: `src/i18n/locales/{ru,en}/*.json` (common, pages, projects, career, skills, matrix, privacy)
-- Инициализация: `initTranslations(locale)` → `{ t, resources }`
-- Client-компоненты оборачиваются в `<TranslationsProvider>`
-
-## Приватность и соответствие 152-ФЗ
-
-- Сторонняя аналитика не используется; обрабатываются только технически необходимые данные
-- Шрифты самохостятся через `next/font` (без запросов к Google Fonts — нет трансграничной передачи)
-- Страница политики: `src/app/privacy/` + namespace `privacy` в i18n
-- Cookie-баннер: `src/components/CookieBanner.tsx` (согласие в `localStorage`, рендер через `useSyncExternalStore` без рассинхрона гидрации)
-
-## SEO
-
-- Метаданные генерируются через `generateMetadata()` + `src/utils/get-metadata.ts`
-- Open Graph, Twitter Cards, canonical URL
-- Sitemap/robots: `next-sitemap` (конфиг в `next-sitemap.config.js`)
-
-## Линтинг и форматирование
-
-- **ESLint 9:** `eslint-config-next` (core-web-vitals + typescript) + Prettier
-- **Prettier:** single quotes, trailing comma es5, print width 100, single attribute per line
-- **Git hooks:** `simple-git-hooks` + `lint-staged` (Prettier + ESLint на pre-commit)
-- **Commits:** conventional commits через `commitlint`
+- `generateMetadata()` использует `src/utils/get-metadata.ts` для canonical, Open Graph и Twitter Cards. `next-sitemap.config.js` добавляет основные страницы и пути из `content/docs/`. `NEXT_PUBLIC_NODE_ENV=production` задаёт `https://prosazhin.dev` для метаданных и sitemap.
+- `src/app/(site)/privacy/page.jsx` использует namespace `privacy`. `CookieBanner` хранит подтверждение в `localStorage` и читает его через `useSyncExternalStore`. Сторонней аналитики нет.
+- Сайт использует `next/font/google` для Inter. Сборка скачивает шрифт, браузер посетителя получает файлы с сайта.
 
 ## Команды
 
-| Команда          | Описание                    |
-| ---------------- | --------------------------- |
-| `npm run dev`    | Dev-сервер на порту 8080    |
-| `npm run build`  | Production-сборка + sitemap |
-| `npm run start`  | Запуск production-сервера   |
-| `npm run lint`   | ESLint проверка             |
-| `npm run format` | Prettier форматирование     |
-
-## Переменные окружения
-
-- `NEXT_PUBLIC_NODE_ENV` — окружение
+| Команда                                            | Что делает                                                      |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| `npm run dev`                                      | Turbopack, порт 8080                                            |
+| `npm run dev:webpack`                              | Dev-сервер Webpack, порт 8080                                   |
+| `npm run build`                                    | Production-сборка Webpack, затем генерация sitemap и robots.txt |
+| `npm run start`                                    | Локальный запуск собранного сайта                               |
+| `npm run lint`                                     | ESLint по проекту                                               |
+| `npx tsc --noEmit`                                 | Проверка TypeScript                                             |
+| `npx prettier --check <файлы>`                     | Проверка форматирования затронутых файлов                       |
+| `npm run resume:generate` · `npm run resume:check` | Генерация PDF и проверка актуальности исходников                |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -1,8 +1,20 @@
 // href — куда ведёт клик по карточке (по умолчанию первая из resourceLinks).
 // children — проекты, которые на /projects выводятся внутри карточки родителя.
 const projects = {
-  'design-system': {
+  tokenbook: {
     order: 0,
+    size: 6,
+    accent: true,
+    first: true,
+    href: '/docs/tokenbook',
+    tags: ['Design', 'Development'],
+    resourceLinks: [
+      { url: 'https://github.com/prosazhin/tokenbook', title: 'GitHub' },
+      { url: 'https://www.npmjs.com/package/tokenbook', title: 'npm' },
+    ],
+  },
+  'design-system': {
+    order: 1,
     size: 6,
     accent: true,
     first: true,
@@ -12,7 +24,7 @@ const projects = {
     resourceLinks: [],
   },
   pbcomponents: {
-    order: 1,
+    order: 2,
     size: 3,
     accent: true,
     first: false,
@@ -32,7 +44,7 @@ const projects = {
     ],
   },
   pbstyles: {
-    order: 2,
+    order: 3,
     size: 4,
     accent: true,
     first: false,
@@ -49,7 +61,7 @@ const projects = {
     ],
   },
   prosazhin_website: {
-    order: 5,
+    order: 6,
     size: 2,
     accent: false,
     first: false,
@@ -64,7 +76,7 @@ const projects = {
     ],
   },
   'mixin-dictionary': {
-    order: 4,
+    order: 5,
     size: 2,
     accent: false,
     first: false,
@@ -76,7 +88,7 @@ const projects = {
     ],
   },
   'tailwind-dictionary': {
-    order: 3,
+    order: 4,
     size: 4,
     accent: true,
     first: false,
@@ -89,7 +101,7 @@ const projects = {
     ],
   },
   'bank-money-time': {
-    order: 8,
+    order: 9,
     size: 3,
     accent: true,
     first: false,
@@ -103,7 +115,7 @@ const projects = {
     ],
   },
   'telegram-assistent-bot': {
-    order: 6,
+    order: 7,
     size: 2,
     accent: false,
     first: false,
@@ -113,7 +125,7 @@ const projects = {
     ],
   },
   'telegram-access-permission-bot': {
-    order: 7,
+    order: 8,
     size: 2,
     accent: false,
     first: false,
@@ -126,7 +138,7 @@ const projects = {
     ],
   },
   'shake-to-mind': {
-    order: 9,
+    order: 10,
     size: 3,
     accent: true,
     first: false,

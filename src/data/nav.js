@@ -21,6 +21,7 @@ export const footerNav = [
   {
     type: 'openSource',
     links: [
+      { title: 'tokenbook', url: '/docs/tokenbook' },
       { title: 'pbcomponents', url: '/docs/pbcomponents' },
       { title: 'pbstyles', url: '/docs/pbstyles' },
       { title: 'tailwind-dictionary', url: '/docs/tailwind-dictionary' },

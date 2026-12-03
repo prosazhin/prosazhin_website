@@ -2,6 +2,11 @@
   "documentation": "Documentation",
   "entries": [
     {
+      "slug": "tokenbook",
+      "title": "Tokenbook",
+      "description": "Build a documentation site from DTCG design tokens. Search the catalog, compare themes, edit tokens, check contrast, and export styles."
+    },
+    {
       "slug": "design-system",
       "title": "Design system",
       "description": "Style and React component libraries with Figma files that this site is built on"

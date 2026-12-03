@@ -9,7 +9,27 @@ export const docsI18n = defineI18n({
   fallbackLanguage: null,
 });
 
-const docs = defineDocs({ dir: 'content/docs' });
+const docs = defineDocs({
+  dir: 'content/docs',
+  docs: {
+    postprocess: {
+      includeProcessedMarkdown: {
+        headingIds: false,
+        mdxAsPlaceholder: ['ComponentAPI', 'ComponentShowcase', 'TokensPlayground', 'Card'],
+        handlers: {
+          heading(node, _parent, state, info) {
+            return `${'#'.repeat(Math.min(node.depth + 2, 6))} ${state.containerPhrasing(node, info)}`;
+          },
+        },
+        stringify(node, _parent, state, info) {
+          if (node.type === 'mdxJsxFlowElement' && node.name === 'Cards') {
+            return state.containerFlow(node, info);
+          }
+        },
+      },
+    },
+  },
+});
 
 export const docsSource = loader({
   baseUrl: '/docs',
