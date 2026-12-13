@@ -1,0 +1,82 @@
+---
+title: Audit and changes
+description: Check contrast, scales and code usage. Compare against Git and validate in CI.
+---
+
+## Check a specific pair
+
+In the [two-theme example](/docs/tokenbook/tokens-and-themes), the label color changes along with the button background. To see whether white text would work on every background, replace `contrast` and add `usage` in `tokenbook.config.json`. Keep the other fields, including `source` and `themes`.
+
+```json
+{
+  "contrast": [
+    { "text": "color.white", "background": "color.blue.600" },
+    { "text": "color.white", "background": "color.blue.500" },
+    { "text": "color.white", "background": "color.blue.400" }
+  ],
+  "usage": ["src"]
+}
+```
+
+The archive includes `src/button.css`. Create this file if you are following along manually.
+
+```css
+.button {
+  background: var(--ui-button-bg);
+  color: var(--ui-button-text);
+  gap: 12px;
+}
+```
+
+```bash
+npx tokenbook check --strict
+npx tokenbook audit
+```
+
+`check` validates the config, types, values and references. With `--strict`, warnings fail the check too. `audit` examines resolved values across themes. Without `contrast`, Tokenbook infers pairs from text token names and theme surfaces. For translucent colors, set a background per theme in `themeSurface`.
+
+**Expected result** — `audit` exits with code 1. White text fails on one of the backgrounds.
+
+| Background       | Contrast | WCAG AA                |
+| ---------------- | -------- | ---------------------- |
+| `color.blue.600` | 5.17:1   | Regular and large text |
+| `color.blue.500` | 3.68:1   | Large text only        |
+| `color.blue.400` | 2.54:1   | Fails                  |
+
+Restore the original `ui.button.text` and `ui.button.bg` pair and rerun the audit. The dark theme uses dark navy text on light blue, raising contrast to 7.02:1. [View the pbstyles audit report](https://prosazhin.github.io/pbstyles/en/audit/).
+
+The dark theme passes WCAG AA. Tokenbook also reports APCA Lc 53 for this pair and recommends large text. Check the actual label size. This advisory does not cause the command to fail.
+
+## Read the report
+
+| Check                   | What to look for                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| Text, borders and icons | Contrast in each theme. Compare APCA alongside WCAG for text                                |
+| Palette references      | Nearly identical colors and unreferenced palette steps                                      |
+| Status colors           | Distinguishable success, error and warning colors under color vision deficiency simulations |
+| Scales                  | Steps out of lightness order within a scale                                                 |
+| Grid and type           | Spacing off the 4 px grid and font sizes below 12 px                                        |
+| States and themes       | Missing states, thin focus rings and missing reduced motion alternatives                    |
+
+Review flagged components in context. For example, an off-grid gap may compensate for a border. Disable individual checks in audit settings, for example `"audit": { "grid": false }`. This also applies to the CLI.
+
+## Find values in code
+
+From the project directory, run:
+
+```bash
+npx tokenbook usage ./src
+```
+
+In `src/button.css`, `gap: 12px` matches `space.compact`. If this is the intended scale step, use `gap: var(--space-compact)`. The report distinguishes direct variable usage from references through other tokens. A token with no matches in the scanned directory may still have consumers elsewhere.
+
+## Changelog and CI
+
+```bash
+npx tokenbook diff --git HEAD
+npx tokenbook diff --git HEAD --record
+```
+
+The first command compares tokens with the latest commit. Use the second to record manual edits. Imports through the site and token saves in the editor add entries automatically. Look up individual token history on its card.
+
+Run `npx tokenbook build --check --strict` before pushing. It validates the working tree, checks contrast and builds in a temporary directory. Contrast failures, build errors and strict validation warnings return a nonzero exit code. For machine-readable reports, pass `--json` to `check`, `audit`, `usage` or `diff`.

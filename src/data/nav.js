@@ -31,6 +31,7 @@ export const footerNav = [
   {
     type: 'products',
     links: [
+      { title: 'Tokenbook', url: '/tokenbook' },
       { key: 'designSystem', url: '/design-system' },
       { key: 'tailwindDictionary', url: '/tailwind-dictionary' },
     ],

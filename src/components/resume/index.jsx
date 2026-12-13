@@ -27,7 +27,7 @@ const Resume = async ({ profession, locale }) => {
     { default: careerByType, careerGroups },
     { default: contacts },
     { default: matrixData },
-    { default: projectsBySlug },
+    { default: projectData },
   ] = await Promise.all([
     import('@/data/skills'),
     import('@/data/career'),
@@ -101,6 +101,7 @@ const Resume = async ({ profession, locale }) => {
   }));
 
   // Набор проектов для каждой профессии задан в RESUME_PROJECT_SLUGS.
+  const projectsBySlug = projectData(locale);
   const resumeProjects = t('projects:entries', { returnObjects: true })
     .filter((entry) => RESUME_PROJECT_SLUGS[profession].includes(entry.slug))
     .map((entry) => {
@@ -111,7 +112,11 @@ const Resume = async ({ profession, locale }) => {
         title: entry.title,
         description: entry.description,
         order: extra?.order ?? 0,
-        resourceLinks: extra?.resourceLinks ?? [],
+        href: extra.href ?? extra.resourceLinks[0]?.url,
+        resourceLinks: extra.resourceLinks.map((link) => ({
+          ...link,
+          title: link.title === 'docs' ? t('projects:documentation') : link.title,
+        })),
       };
     })
     .sort((a, b) => a.order - b.order);
@@ -326,11 +331,12 @@ const Resume = async ({ profession, locale }) => {
         </div>
       )}
       <ul className='mt-32 flex w-full flex-col gap-16'>
-        {resumeProjects.map(({ slug, title, description, resourceLinks }) => (
+        {resumeProjects.map(({ slug, title, description, href, resourceLinks }) => (
           <li key={slug}>
             <ProjectCard
               title={title}
               description={description}
+              href={href}
               resourceLinks={resourceLinks}
             />
           </li>

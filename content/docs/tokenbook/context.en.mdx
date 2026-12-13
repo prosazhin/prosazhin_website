@@ -1,0 +1,69 @@
+---
+title: AI context and MCP
+description: Choose files for an agent and query token values and contrast over MCP.
+---
+
+## Choose a connection
+
+For a one-time review, share files from the static build. Connect HTTP MCP when the agent needs to look up tokens by value or check specific color pairs.
+
+| File            | When to use it                                    |
+| --------------- | ------------------------------------------------- |
+| `DESIGN.md`     | Introduce the design system and its primary color |
+| `llms.txt`      | Share an overview and links                       |
+| `llms-full.txt` | Share detailed context in one file                |
+| `tokens.md`     | Read tokens as Markdown                           |
+| `tokens.json`   | Process the data in a script                      |
+
+Find links on the AI Context page. To generate copies without building the site, run `npx tokenbook context --out docs-context`.
+
+In `dev`, copies refresh after token, rule and settings saves and imports. If updating copies fails, the project edits are already saved. Check the path and refresh the copies on the AI Context page.
+
+By default, the editor saves copies in `output`. Set `context.dir` to use a separate folder. Automatic updates use checksums in `.tokenbook-context` to detect manual changes. Back up your edits before refreshing copies manually because this action overwrites them.
+
+## Test locally
+
+Run `npx tokenbook mcp --port 3100` and add `http://127.0.0.1:3100/mcp` as an HTTP server in your client. Try this prompt in the [two-theme example](/docs/tokenbook/tokens-and-themes):
+
+> Find the closest token to #2563ec. Trace its relationship to the primary button fill. Check the label contrast against it in both themes.
+
+| Task                                      | Tools                                          |
+| ----------------------------------------- | ---------------------------------------------- |
+| Browse sections and tokens                | `list_sections`, `list_tokens`                 |
+| Search by name or nearby value            | `find_tokens`, `nearest_token`                 |
+| Trace references and values across themes | `get_token`, `resolve_reference`               |
+| Read usage rules                          | `list_rules`, `get_rules`                      |
+| Review colors and changes                 | `check_contrast`, `get_audit`, `get_changelog` |
+
+Use these arguments for `check_contrast`:
+
+```json
+{
+  "foreground": "ui.button.text",
+  "background": "ui.button.bg"
+}
+```
+
+Omit `mode` to check every theme. Add `"mode": "dark"` to check just the dark theme.
+
+## Configure the context
+
+Replace `color.action` with a published primary color token from your project.
+
+```json
+{
+  "context": {
+    "dir": "docs-context",
+    "include": { "changelog": false },
+    "files": { "llms-full.txt": false }
+  },
+  "designMd": { "primary": "color.action" },
+  "mcpTools": { "get_changelog": false }
+}
+```
+
+Use `context.include.changelog` to omit history from files and `mcpTools.get_changelog` to disable history queries over MCP. Set `"mcp": "off"` to disable the server.
+
+## Publish MCP
+
+To publish, run `npx tokenbook build` followed by `npx tokenbook start --port 8080` on Node.js. Connect to `/mcp` on the site domain. The server is public by default. Review generated files and available tools before publishing. Static hosting provides the files only.

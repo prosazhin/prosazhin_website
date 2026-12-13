@@ -1,0 +1,76 @@
+---
+title: Import and setup
+description: Start with existing tokens, Figma variables, CSS or values extracted from code.
+---
+
+## Choose a source
+
+Run `npx tokenbook init` in the project directory. For an existing catalog, run `npx tokenbook dev` and open Settings → Import.
+
+| Existing source    | How to connect it                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| DTCG JSON          | Put shared files in `source` and modes in `themes`. See the [two-theme example](/docs/tokenbook/tokens-and-themes) |
+| Figma variables    | Upload a Variables API JSON response or connect the file via the API                                               |
+| Tokens Studio sets | Choose a file or a directory of sets. Review the theme mapping                                                     |
+| CSS or YAML        | Import a file or folder and check the inferred types in the JSON preview                                           |
+| UI source code     | Choose code extraction in the wizard and select the source directory                                               |
+
+The wizard extracts hex colors, spacing, radii and font sizes. For example, `gap: 12px` and `padding: 12px` can share a single `space.12` token. Review the scale and save it to `tokens/extracted.json`. Run [usage](/docs/tokenbook/audit) to find where to apply the tokens.
+
+## Import from Figma
+
+For a direct connection, set `FIGMA_TOKEN` with the `file_variables:read` scope in `.env.local` next to the config. Restart `dev`, save the file URL or key under Import and select Get from Figma. The file key is stored in `.tokenbook/figma.json`.
+
+If you have one DTCG file per mode, connect the files directly through `themes`. The `figma-variables` importer expects an API response with collections and variables.
+
+## From CSS to JSON
+
+Save this as `styles/theme.css`.
+
+```css
+:root {
+  --color-blue-600: #2563eb;
+  --color-blue-400: #60a5fa;
+}
+
+[data-theme='light'] {
+  --color-action: var(--color-blue-600);
+}
+
+[data-theme='dark'] {
+  --color-action: var(--color-blue-400);
+}
+```
+
+1. Open Settings → Import, select CSS and upload the file.
+2. Preview the result. Check that `color.action` references `color.blue.600` in light mode and `color.blue.400` in dark mode.
+3. Choose a directory and keep the option to connect the files to the config enabled.
+4. Write the files. The importer skips existing files.
+
+To run the same import from the terminal:
+
+```bash
+npx tokenbook import css ./styles/theme.css --out tokens/css
+```
+
+In `tokenbook.config.json`, point to the three files created by this import. List the light theme first so its values go into `:root`.
+
+```json
+{
+  "source": ["tokens/css/theme.json"],
+  "themes": {
+    "light": ["tokens/css/themes/light.json"],
+    "dark": ["tokens/css/themes/dark.json"]
+  }
+}
+```
+
+Run `npx tokenbook check --strict`. The `color.action` card will show `#2563eb` and `#60a5fa`.
+
+Other formats accept the same output option:
+
+```bash
+npx tokenbook import figma-variables ./variables.json --out tokens/figma
+npx tokenbook import tokens-studio ./sets --out tokens/studio
+npx tokenbook import yaml ./palette.yaml --out tokens/yaml
+```

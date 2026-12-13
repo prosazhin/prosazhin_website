@@ -7,8 +7,9 @@ import ProjectList from './components/List';
 const ProjectsPage = async () => {
   const locale = await getLocale();
   const { t } = await initTranslations(locale);
-  const { default: projectsBySlug } = await import('@/data/projects');
+  const { default: projectData } = await import('@/data/projects');
 
+  const projectsBySlug = projectData(locale);
   const allProjects = t('projects:entries', { returnObjects: true })
     .map((entry) => {
       const extra = projectsBySlug[entry.slug];

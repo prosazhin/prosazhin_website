@@ -1,6 +1,6 @@
 import careerByType, { careerGroups } from '@/data/career';
 import { cvContacts } from '@/data/contacts';
-import projectsBySlug from '@/data/projects';
+import projectData from '@/data/projects';
 import skillsByType from '@/data/skills';
 import { getFormatJobPeriod, getYearsDiff } from '@/utils/formatter';
 import {
@@ -26,6 +26,7 @@ const PrintableResume = ({ locale, profession, t }) => {
   });
   const projectsBlock = buildProjectsBlock({ entries: careerEntries, careerByType, profession });
 
+  const projectsBySlug = projectData(locale);
   const projects = t('projects:entries', { returnObjects: true })
     .filter((entry) => RESUME_PROJECT_SLUGS[profession].includes(entry.slug))
     .map((entry) => ({ ...entry, ...projectsBySlug[entry.slug] }))
@@ -155,43 +156,45 @@ const PrintableResume = ({ locale, profession, t }) => {
             )}
           </div>
         )}
-        {projects.map(({ slug, title, description, resourceLinks = [] }) => (
-          <div
-            className='cv-project'
-            key={slug}
-          >
-            <h3>
-              {resourceLinks[0]?.url ? (
-                <a
-                  href={
-                    resourceLinks[0].url.startsWith('/')
-                      ? `https://prosazhin.dev${resourceLinks[0].url}`
-                      : resourceLinks[0].url
-                  }
-                >
-                  {title}
-                </a>
-              ) : (
-                title
+        {projects.map(
+          ({ slug, title, description, resourceLinks, href = resourceLinks[0]?.url }) => (
+            <div
+              className='cv-project'
+              key={slug}
+            >
+              <h3>
+                {href ? (
+                  <a
+                    href={
+                      href.startsWith('/') ? `https://prosazhin.dev${href}?lang=${locale}` : href
+                    }
+                  >
+                    {title}
+                  </a>
+                ) : (
+                  title
+                )}
+              </h3>
+              <p>{description}</p>
+              {resourceLinks.some(({ url }) => url !== href) && (
+                <p className='cv-project-links'>
+                  {resourceLinks
+                    .filter(({ url }) => url !== href)
+                    .map(({ url, title: linkTitle }) => (
+                      <a
+                        href={
+                          url.startsWith('/') ? `https://prosazhin.dev${url}?lang=${locale}` : url
+                        }
+                        key={url}
+                      >
+                        {linkTitle === 'docs' ? t('projects:documentation') : linkTitle}
+                      </a>
+                    ))}
+                </p>
               )}
-            </h3>
-            <p>{description}</p>
-            {resourceLinks.some(({ url }) => !url.startsWith('/docs/')) && (
-              <p className='cv-project-links'>
-                {resourceLinks
-                  .filter(({ url }) => !url.startsWith('/docs/'))
-                  .map(({ url, title: linkTitle }) => (
-                    <a
-                      href={url}
-                      key={url}
-                    >
-                      {linkTitle}
-                    </a>
-                  ))}
-              </p>
-            )}
-          </div>
-        ))}
+            </div>
+          )
+        )}
       </section>
     </main>
   );

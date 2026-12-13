@@ -1,5 +1,6 @@
 import LinkList from '@/components/LinkList';
 import SectionHeader from '@/components/SectionHeader';
+import { pbstylesCatalog } from '@/data/projects';
 import { initTranslations } from '@/i18n';
 import { getLocale } from '@/utils/get-locale';
 import getMetadata from '@/utils/get-metadata';
@@ -47,21 +48,24 @@ const FIT = {
 
 const formatIndex = (index) => String(index + 1).padStart(2, '0');
 
-// Карточка проекта целиком — ссылка на его документацию или страницу
-const ProjectLink = ({ title, description, url }) => (
-  <NextLink
-    href={url}
-    className='group rounded-16 border-secondary-200 bg-basic-0 hover:border-primary-300 flex w-full flex-col gap-y-4 border p-20 no-underline! transition-colors duration-150'
-  >
-    <span className='text-tm20 text-basic-400 group-hover:text-primary-400 flex flex-row items-center justify-between gap-x-8 transition-colors duration-150'>
-      {title}
-      <ArrowRightIcon
-        aria-hidden='true'
-        className='size-20 shrink-0'
-      />
-    </span>
-    <span className='text-t16 text-basic-300'>{description}</span>
-  </NextLink>
+// Ссылка на каталог располагается отдельно от ссылки на документацию.
+const ProjectLink = ({ title, description, url, catalog }) => (
+  <div className='rounded-16 border-secondary-200 bg-basic-0 hover:border-primary-300 flex w-full flex-col gap-12 border p-20 transition-colors duration-150'>
+    <NextLink
+      href={url}
+      className='group flex flex-1 flex-col gap-y-4 no-underline!'
+    >
+      <span className='text-tm20 text-basic-400 group-hover:text-primary-400 flex flex-row items-center justify-between gap-x-8 transition-colors duration-150'>
+        {title}
+        <ArrowRightIcon
+          aria-hidden='true'
+          className='size-20 shrink-0'
+        />
+      </span>
+      <span className='text-t16 text-basic-300'>{description}</span>
+    </NextLink>
+    {catalog && <LinkList items={[{ title: 'Tokenbook', url: catalog }]} />}
+  </div>
 );
 
 // Секция с заголовком слева (от 1200px он «прилипает» при прокрутке) и контентом справа;
@@ -133,7 +137,13 @@ const CollaborationPage = async () => {
   const projectEntries = t('projects:entries', { returnObjects: true });
   const toProject = ({ slug, url }) => {
     const { title, description } = projectEntries.find((entry) => entry.slug === slug);
-    return { slug, title, description, url };
+    return {
+      slug,
+      title,
+      description,
+      url,
+      catalog: slug === 'pbstyles' ? pbstylesCatalog[locale] : undefined,
+    };
   };
   const designSystem = {
     url: DESIGN_SYSTEM_URL,

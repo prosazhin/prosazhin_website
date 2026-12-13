@@ -12,7 +12,7 @@ const ContactLinks = ({
   emailLabel: string;
   telegramLabel: string;
 }) => (
-  <ul className='md-min:grid-cols-2 grid w-full max-w-[800px] grid-cols-1 gap-16'>
+  <ul className='grid w-full max-w-[800px] grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-16'>
     {[
       { label: emailLabel, value: email.title, url: email.url, external: false },
       {
@@ -26,11 +26,11 @@ const ContactLinks = ({
         <a
           href={url}
           {...(external && { target: '_blank', rel: 'noreferrer' })}
-          className='group rounded-16 bg-basic-0 border-secondary-200 hover:border-primary-300 max-xs:px-16 flex flex-row items-center gap-x-16 border px-24 py-20 no-underline! transition-colors duration-150'
+          className='group rounded-16 bg-basic-0 border-secondary-200 hover:border-primary-300 max-xs:px-12 flex flex-row items-center gap-x-12 border px-24 py-20 no-underline! transition-colors duration-150'
         >
           <span className='flex min-w-0 flex-1 flex-col'>
             <span className='text-t14 text-basic-300'>{label}</span>
-            <span className='text-tm20 max-xs:text-tm16 text-basic-400 group-hover:text-primary-400 truncate transition-colors duration-150'>
+            <span className='text-tm20 max-xs:text-tm16 text-basic-400 group-hover:text-primary-400 [overflow-wrap:anywhere] transition-colors duration-150'>
               {value}
             </span>
           </span>

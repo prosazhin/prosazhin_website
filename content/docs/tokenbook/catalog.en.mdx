@@ -1,0 +1,66 @@
+---
+title: Catalog and editor
+description: Look up nearby values, inspect token cards, write rules and edit local files.
+---
+
+## Find a token by value
+
+Search for `#2563eb` in the [two-theme example](/docs/tokenbook/tokens-and-themes). The color appears at three levels.
+
+| Token            | Purpose                      |
+| ---------------- | ---------------------------- |
+| `color.blue.600` | Palette color                |
+| `color.action`   | Primary action in light mode |
+| `ui.button.bg`   | Button background            |
+
+Open `ui.button.bg` and switch themes. It still references `color.action`, which now points to `color.blue.400`.
+
+Try `#2563ec` or `13px`. When there’s no exact match, search suggests nearby values from the first theme. Check other themes and rules on the card.
+
+Share `/tokens/?token=ui.button.bg` in a review. Use ← and → to browse adjacent tokens.
+
+## Configure sections and code
+
+List sections in display order in the config. The `table` view works for groups containing both colors and sizes. A `code` template shows the project naming convention on each card. Use [generate](/docs/tokenbook/export) for style files.
+
+```json
+{
+  "sections": [
+    { "id": "colors", "tokens": ["color"] },
+    { "id": "spacing", "tokens": ["space"] },
+    { "id": "components", "title": "Components", "tokens": ["ui"], "view": "table" }
+  ],
+  "code": [{ "label": "Tailwind", "template": "bg-{name}", "tokens": ["color"] }]
+}
+```
+
+Link to `/tokens/#colors` using the section `id`. For flat keys such as `button-primary-hover`, set `"nameSeparator": "-"` to group tokens while keeping CSS variable names intact.
+
+## Edit a value
+
+1. Run `npx tokenbook dev`. Select Create token on the Tokens page or open a card and choose Edit.
+2. Enter the path, type, file and value for a new token. Try `space.card.gap` with type `dimension` and value `12px`.
+3. Check where the value comes from. Edit shared values in the base file, overrides in the theme file and inherited values in the original group.
+4. Save and review `git diff`. If the file changed during editing, copy your edits and reopen the editor.
+
+Deleting a token removes its definitions from base and theme files. Replace references and check rules, pages and [code usage](/docs/tokenbook/audit) first.
+
+## Add a rule
+
+Choose a scope in the rule editor or create a Markdown file.
+
+| File                    | Where the rule appears |
+| ----------------------- | ---------------------- |
+| `rules/index.md`        | Overview               |
+| `rules/colors.md`       | The `colors` section   |
+| `rules/ui.button.md`    | Button group           |
+| `rules/ui.button.bg.md` | Button fill card       |
+
+```markdown
+# Primary action
+
+Pair {ui.button.bg} with {ui.button.text}.
+Contrast exceeds 4.5:1 in both themes.
+```
+
+References in braces open token cards. Add `pages/buttons.md` for a standalone page such as a guide to button states.

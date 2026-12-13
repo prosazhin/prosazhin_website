@@ -1,0 +1,71 @@
+---
+title: Export styles
+description: Generate CSS, Tailwind CSS 4, SCSS, Less, SwiftUI and Android files from one token set.
+---
+
+## Choose the files
+
+Add `generate` to `tokenbook.config.json`. Keep the formats your project uses. Paths are relative to the config directory.
+
+```json
+{
+  "generate": [
+    { "format": "css", "path": "styles/tokens.css" },
+    { "format": "tailwind", "path": "styles/theme.css" },
+    { "format": "scss", "path": "styles/_tokens.scss" },
+    { "format": "less", "path": "styles/tokens.less" },
+    { "format": "swift", "path": "styles/Tokens.swift" },
+    { "format": "android", "path": "styles/tokens.xml" }
+  ]
+}
+```
+
+1. Run `npx tokenbook dev` and open CSS.
+2. Select a file. For CSS, you can also view each theme separately.
+3. Copy a snippet or save the file. To write to disk, set `path` in the config.
+
+## Generate files in Node.js
+
+Save this as `export.mjs` next to the config. Run `node export.mjs` to write the files listed in `generate` without starting the editor. Use dedicated output paths because the generator replaces their contents.
+
+```js
+import { writeGenerated } from 'tokenbook';
+
+await writeGenerated('tokenbook.config.json');
+```
+
+To preview CSS for every theme without writing files, use the following script instead.
+
+```js
+import { cssFile, loadTokenbook } from 'tokenbook';
+
+const model = await loadTokenbook('tokenbook.config.json');
+console.log(cssFile(model));
+```
+
+## Web
+
+In the [two-theme example](/docs/tokenbook/tokens-and-themes), `--ui-button-bg` resolves to `#2563eb` in `:root` and `#60a5fa` in `[data-theme="dark"]`. Use `background: var(--ui-button-bg)` in the component.
+
+For Tailwind CSS 4, import both files after Tailwind:
+
+```css
+@import 'tailwindcss';
+@import './styles/tokens.css';
+@import './styles/theme.css';
+```
+
+The generator puts `--color-button-bg: var(--ui-button-bg)` inside `@theme inline`. A button with the `bg-button-bg` class follows the active theme.
+
+SCSS and Less variables also reference CSS custom properties. Load `tokens.css` in the app and use `$ui-button-bg` or `@ui-button-bg` in stylesheets.
+
+## iOS and Android
+
+| Platform | Default theme              | Dark theme                      |
+| -------- | -------------------------- | ------------------------------- |
+| SwiftUI  | `Tokens.Colors.uiButtonBg` | `Tokens.Colors.Dark.uiButtonBg` |
+| Android  | `@color/ui_button_bg`      | `@color/ui_button_bg_dark`      |
+
+The mobile files contain resolved colors. Select the theme value in your app code. Review the output before integrating it. For example, color export requires a value the generator can convert to sRGB.
+
+[Compare fragments from all six files](/tokenbook#export)

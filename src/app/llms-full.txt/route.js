@@ -4,7 +4,7 @@ import compilations from '@/data/compilations';
 import contacts from '@/data/contacts';
 import matrixData from '@/data/matrix';
 import posts from '@/data/posts';
-import projectsBySlug from '@/data/projects';
+import projectData from '@/data/projects';
 import resumeProfiles from '@/data/resume-profiles';
 import skillsByType from '@/data/skills';
 import { i18nConfig, initTranslations } from '@/i18n';
@@ -74,6 +74,7 @@ export async function GET(request) {
     return `- **${t(`jobTitle.${profession}`)}.** ${block.summary} ${isRu ? 'Стек' : 'Stack'}: ${block.stack.join(', ')}.`;
   }).filter(Boolean);
 
+  const projectsBySlug = projectData(locale);
   const projects = t('projects:entries', { returnObjects: true })
     .map((entry) => ({ ...entry, extra: projectsBySlug[entry.slug] }))
     .sort((a, b) => a.extra.order - b.extra.order)

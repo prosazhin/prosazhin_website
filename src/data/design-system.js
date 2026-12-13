@@ -6,8 +6,8 @@ export const INSTALL_COMMAND = 'npm i @prosazhin/pbcomponents @prosazhin/pbstyle
 const FIGMA_STYLES = 'https://www.figma.com/community/file/1213609862805339771';
 const FIGMA_COMPONENTS = 'https://www.figma.com/community/file/1214486013859546496';
 
-// Блок «Попробуйте сами»: кнопки на документацию (подписи — cta.buttons.<key>)
-// и теги-ссылки на репозитории и файлы Figma (подписи — cta.links.<key>).
+// Первый экран: кнопки на документацию (подписи — cta.buttons.<key>)
+// и ссылки на репозитории и файлы Figma (подписи — cta.links.<key>).
 export const ctaButtons = [
   { key: 'pbcomponents', url: '/docs/pbcomponents', primary: true },
   { key: 'pbstyles', url: '/docs/pbstyles' },

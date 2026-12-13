@@ -1,6 +1,15 @@
 const links = [
   {
     type: 'link',
+    id: 'INrGaEaCynzlcmCPzvbCW',
+    title: 'Juice-1',
+    description: 'AI design tool that turns a brief into a website, web app, or mobile interface',
+    url: 'https://tryjuice.ai',
+    create: '2026-12-10',
+    tags: ['ai', 'design', 'frontend', 'tooling'],
+  },
+  {
+    type: 'link',
     id: 'UkSFE2ar0BeLmM-iedOHT',
     title: 'free-for.dev',
     description: 'Catalog of cloud services and developer tools with free plans',

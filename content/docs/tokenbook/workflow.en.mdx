@@ -1,68 +1,100 @@
 ---
-title: Catalog workflow and publishing
-description: Write usage rules, import tokens, run CI checks, and publish the catalog.
+title: Publish the catalog
+description: Deploy a static site, GitHub Pages, a Next.js App Router integration or a Node.js server with MCP.
 ---
 
-## Usage rules alongside tokens
+## Prepare the build
 
-Run `npx tokenbook dev` to edit token values and usage rules from the catalog. Tokenbook writes edits to the project files, so you can review them in Git alongside component changes.
+Run `npx tokenbook dev` for the local [editor](/docs/tokenbook/catalog), [import](/docs/tokenbook/import), settings and help. After [checking changes](/docs/tokenbook/audit), choose what readers can see.
 
-Put shared rules in `rules/index.md`. Name rules for a specific token after its full path. For example, in the [two-theme example](/docs/tokenbook/tokens-and-themes), `rules/color.text.primary.md` can describe which background to use:
+These `tokenbook.config.json` fields set up a bilingual site with a link to a previous release.
 
-```markdown
-# Primary text
-
-Use {color.text.primary} for primary text on {color.surface.page}.
+```json
+{
+  "brand": { "name": "Studio", "logo": "logo.svg", "logoDark": "logo-dark.svg" },
+  "locale": "ru",
+  "locales": ["ru", "en"],
+  "versions": [
+    { "name": "latest", "url": "/" },
+    { "name": "1.0", "url": "/v1/" }
+  ],
+  "publish": { "changelog": false },
+  "mcp": "off"
+}
 ```
 
-References in braces open the corresponding token cards. To add standalone pages such as a color guide, put Markdown files in `pages/`.
+| Field      | What to set                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| `brand`    | Name and logo paths relative to the config. Omit `logo` and `logoDark` if you have no logo |
+| `locale`   | Default interface language                                                                 |
+| `locales`  | Languages in the switcher. Add custom translations through `translations`                  |
+| `versions` | Release names and URLs. Build and deploy each version separately                           |
 
-## Import tokens
+Use `publish` to choose which pages to include. Set `"hidden": true` on a `sections` entry to exclude it from the build and AI files. Configure access to a private site on your hosting provider.
 
-If your colors already exist as CSS custom properties, you can import them:
+## Interface languages
 
-```bash
-npx tokenbook import css ./styles/theme.css --out tokens/imported
-```
+Tokenbook includes English, Russian, German, Spanish, French, Portuguese and Chinese. Choose the languages to publish in `locales` and set the default with `locale`.
 
-The import creates DTCG JSON. Add the imported base files to `source` and add the override files to the corresponding themes. The `import` command also accepts `tokens-studio`, `figma-variables`, and `yaml`.
+To add a language, run `npx tokenbook dev` and open the language settings. Download the JSON template and translate the values without changing the keys. Enter the language code, upload the translation and save the settings. Untranslated labels stay in English.
 
-## Checks and changes
-
-| Command                         | When to run it                                                                                                                  |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `npx tokenbook check --strict`  | Run in CI before building. It validates types, values, and references. Warnings also produce a nonzero exit code.               |
-| `npx tokenbook audit`           | Run after changing palettes or scales. It checks contrast for configured pairs and flags issues in token values.                |
-| `npx tokenbook usage ./src`     | Run before removing or renaming a token. It looks for CSS variable references and matches against hard-coded values.            |
-| `npx tokenbook diff --git HEAD` | Run before committing. It compares current tokens with the version in Git. Add `--record` to save the changes to the changelog. |
-
-## Publishing
-
-**Standalone static site.** Build the site and upload the contents of `tokenbook-static/` to your host. For a subpath such as `/design-tokens/`, build with `--base-path /design-tokens`.
+## Static site
 
 ```bash
 npx tokenbook build
 ```
 
-**Existing Next.js app.** Create an App Router route such as `app/design-tokens/[[...slug]]/page.tsx`.
+Upload the contents of `tokenbook-static/` to your host. For a site at `/design-tokens/`, use `npx tokenbook build --base-path /design-tokens`. Choose a new or empty directory for the first build with `--out` or `output`. The validation command `build --check` uses a temporary directory.
 
-```tsx
+Rebuilding preserves files you added by hand, such as `CNAME`. If a generated path conflicts with one of those files, the build stops and leaves the previous site intact.
+
+Preview the static build locally without MCP. Pass the same `--base-path` and `--out` flags you used to build it.
+
+```bash
+npx tokenbook start --host 127.0.0.1 --port 8080 --no-mcp
+```
+
+## GitHub Pages
+
+Run `npx tokenbook init --github` in a new project. Check `basePath` against the repository name and commit `.github/workflows/tokenbook.yml`. In GitHub, choose **Settings → Pages → Source → GitHub Actions**. The workflow validates tokens and builds the static site with `--no-mcp`.
+
+## Next.js App Router
+
+Share one instance between the page and route handlers. This example serves the catalog at `/design-tokens` and the short index at `/design-tokens/llms.txt`.
+
+```ts
+// app/design-tokens/tokenbook.ts
 import { createTokenbook } from 'tokenbook/next';
 
-const tokenbook = createTokenbook({
+export const tokenbook = createTokenbook({
   config: 'tokenbook.config.json',
   route: '/design-tokens',
+  contextUrl: '/design-tokens',
 });
+```
+
+```tsx
+// app/design-tokens/[[...slug]]/page.tsx
+import { tokenbook } from '../tokenbook';
 
 export const generateStaticParams = tokenbook.generateStaticParams;
 export const generateMetadata = tokenbook.generateMetadata;
 export default tokenbook.Page;
 ```
 
-## AI context and MCP
+```ts
+// app/design-tokens/llms.txt/route.ts
+import { tokenbook } from '../tokenbook';
 
-The static build includes `DESIGN.md`, `tokens.json`, `tokens.md`, `llms.txt`, and `llms-full.txt` by default. Find their links on the AI Context page. To generate those files separately, run `npx tokenbook context --out public/tokens`.
+export const GET = tokenbook.contextRoute('llms.txt');
+```
 
-For MCP queries, build the catalog and run `npx tokenbook start --port 8080` on a Node.js host. Connect to `/mcp` from a client that supports MCP over HTTP. The agent can look up tokens by name, inspect their values across themes, and check contrast.
+Styles load automatically. Add handlers for the other [context files](/docs/tokenbook/context) you need. If the app uses `basePath`, pass it to `createTokenbook` and include it in `contextUrl`.
 
-[Full guide on GitHub](https://github.com/prosazhin/tokenbook) · [pbstyles example project](https://github.com/prosazhin/tokenbook/tree/main/examples/pbstyles)
+For `output: 'export'`, add `export const dynamicParams = false` to the page and `export const dynamic = 'force-static'` to file handlers. For `output: 'standalone'`, include the config, tokens, rules and Markdown pages in `outputFileTracingIncludes`.
+
+## Node.js and MCP
+
+For HTTP MCP, change `mcp` in the example to `"public"`. Run `npx tokenbook build` followed by `npx tokenbook start --port 8080`. If you built with `--out`, pass the same path to `start`. [Test the MCP connection](/docs/tokenbook/context).
+
+Keep the config and project sources on the server alongside the build. MCP reads the current sources. By default, `start` listens on all network interfaces. Restrict access on your host or use `--no-mcp`.

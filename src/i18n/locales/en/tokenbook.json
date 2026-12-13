@@ -1,0 +1,109 @@
+{
+  "metaTitle": "Tokenbook — design token editor and catalog",
+  "description": "Tokenbook turns DTCG design token files into a documentation site. Edit tokens, check contrast and generate styles for the web, iOS and Android in your browser.",
+  "docs": "Documentation",
+  "example": "Live demo · pbstyles",
+  "copy": "Copy command",
+  "copied": "Copied",
+  "contact": {
+    "title": "Contact the author",
+    "text": "Contact me for help setting up Tokenbook. For bug reports, include a sample token and the package version.",
+    "email": "Email"
+  },
+  "export": {
+    "label": "File format",
+    "notes": {
+      "CSS": "The first theme sets values in :root. The data-theme=\"dark\" attribute applies the dark theme overrides.",
+      "Tailwind 4": "Load tokens.css alongside theme.css. The bg-button-bg and text-button-text classes will follow the theme.",
+      "SCSS": "SCSS variables reference CSS custom properties. Load tokens.css in your app.",
+      "Less": "Less variables read from tokens.css. Switching themes requires no rebuild.",
+      "SwiftUI": "For dark mode, use Tokens.Colors.Dark.uiButtonBg and Tokens.Colors.Dark.uiButtonText.",
+      "Android": "Dark theme resources use the _dark suffix. Select the corresponding pair in your app."
+    }
+  },
+  "features": {
+    "catalog": {
+      "title": "Token catalog",
+      "intro": "Find a token by name, color or size. Open its card to compare values across themes, see related tokens and copy the CSS variable.",
+      "link": "Catalog guide",
+      "example": "Open catalog"
+    },
+    "export": {
+      "title": "Generate styles in six formats",
+      "intro": "Generate CSS, Tailwind CSS 4, SCSS, Less, SwiftUI and Android XML from the same tokens. Preview each file, copy a snippet or save all selected formats to your project.",
+      "link": "Generate style files",
+      "example": "Sample project"
+    },
+    "import": {
+      "title": "Import tokens",
+      "intro": "Import Figma variables, Tokens Studio sets, CSS or YAML. Preview values across themes, save the result as DTCG JSON and add the files to your project.",
+      "code": "If your styles live in code, the setup wizard can extract colors, spacing, corner radii and font sizes.",
+      "link": "Import settings"
+    },
+    "editor": {
+      "title": "Token editor",
+      "intro": "In development mode, you can create, edit and delete tokens in your browser. Set shared values and override them per theme. The editor saves changes to local JSON files so you can review them in Git.",
+      "link": "Editor guide"
+    },
+    "audit": {
+      "title": "Token audit",
+      "intro": "Find similar colors, gaps in component states, spacing outside the grid and small font sizes. Choose which checks to run in the audit settings.",
+      "report": "The audit also checks contrast in each theme. The report shows which text and background combinations meet WCAG AA and which work only for large text.",
+      "link": "Audit settings",
+      "example": "View report"
+    },
+    "rules": {
+      "title": "Token usage rules",
+      "intro": "Write guidelines in Markdown for a section, a group or a single token. Tokenbook turns names in braces into links to token cards.",
+      "link": "Write a rule",
+      "markdown": "## Primary button\n\nUse {color.primary.300} for the background and {color.text.contrast} for the label. On hover, switch the background to {color.primary.400}."
+    },
+    "languages": {
+      "title": "Interface languages",
+      "intro": "Choose from seven built-in languages or upload your own translation. In the local editor, download the JSON template, translate the values and upload the file.",
+      "link": "Configure languages"
+    },
+    "cli": {
+      "title": "Command line (CLI)",
+      "intro": "Set up projects, run checks, compare tokens with Git commits and build documentation from the terminal. Use JSON reports in CI.",
+      "link": "Run checks in CI",
+      "groups": {
+        "checks": "Checks",
+        "setup": "Setup",
+        "build": "Build and serve",
+        "ai": "AI and MCP"
+      },
+      "commands": {
+        "check": "Validate types, values and references. Fail on warnings too.",
+        "audit": "Audit the project and check contrast across themes.",
+        "usage": "Find CSS variables and hardcoded values in src.",
+        "diff": "List tokens added, changed or removed since the latest commit.",
+        "init": "Start the project setup wizard.",
+        "dev": "Open the local catalog with editing enabled.",
+        "buildCheck": "Validate tokens and contrast, then build in a temporary directory.",
+        "build": "Build a static site for deployment.",
+        "start": "Preview the built site locally without MCP.",
+        "context": "Export AI context files without building the site.",
+        "mcp": "Start a local MCP server on port 3100.",
+        "import": "Convert CSS from styles to DTCG JSON in tokens."
+      }
+    },
+    "publish": {
+      "title": "Publish your documentation",
+      "intro": "Publish a static site to GitHub Pages or your own hosting, or embed the catalog in Next.js. Choose which pages and sections your readers can see.",
+      "link": "Publishing guide",
+      "example": "Explore pbstyles"
+    },
+    "context": {
+      "title": "AI context and MCP",
+      "intro": "Export tokens and guidelines to DESIGN.md, llms-full.txt or JSON. With MCP, agents can search tokens and check contrast in each theme.",
+      "link": "Context files and MCP",
+      "example": "Explore AI files",
+      "caption": "Example prompt for an agent using MCP",
+      "prompt": "Check the contrast of ui.button.text against ui.button.bg in both themes.",
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
+  "zoom": "Open full-size screenshot"
+}

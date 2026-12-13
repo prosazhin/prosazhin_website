@@ -1,6 +1,7 @@
+import compilations from '@/data/compilations';
 import contacts from '@/data/contacts';
 import posts from '@/data/posts';
-import projectsBySlug from '@/data/projects';
+import projectData from '@/data/projects';
 import resumeProfiles from '@/data/resume-profiles';
 import { i18nConfig, initTranslations } from '@/i18n';
 import { docsSource } from '@/lib/docs-source';
@@ -21,6 +22,7 @@ export async function GET(request) {
 
   const { t } = await initTranslations(locale);
 
+  const projectsBySlug = projectData(locale);
   const projects = t('projects:entries', { returnObjects: true })
     .map((entry) => ({ ...entry, extra: projectsBySlug[entry.slug] }))
     .sort((a, b) => a.extra.order - b.extra.order)
@@ -86,6 +88,10 @@ ${resumeProfiles.map((profile) => `- [${profile.platform}](${profile.url ?? prof
 
 - [${t('pages:links.title')}](${abs('/links')})
 - [${t('privacyPolicy')}](${abs('/privacy')})
+
+### ${t('pages:compilations.title')}
+
+${compilations.map(({ title, description }) => `- **${title}.** ${description}`).join('\n')}
 `;
 
   return new Response(body, {

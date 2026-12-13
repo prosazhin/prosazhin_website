@@ -1,14 +1,21 @@
 // href — куда ведёт клик по карточке (по умолчанию первая из resourceLinks).
 // children — проекты, которые на /projects выводятся внутри карточки родителя.
-const projects = {
+export const pbstylesCatalog = {
+  ru: 'https://prosazhin.github.io/pbstyles/',
+  en: 'https://prosazhin.github.io/pbstyles/en/',
+};
+
+const projects = (locale) => ({
   tokenbook: {
     order: 0,
     size: 6,
     accent: true,
     first: true,
-    href: '/docs/tokenbook',
+    href: '/tokenbook',
     tags: ['Design', 'Development'],
     resourceLinks: [
+      { url: '/docs/tokenbook', title: 'docs' },
+      { url: pbstylesCatalog[locale], title: locale === 'en' ? 'Live demo' : 'Демо' },
       { url: 'https://github.com/prosazhin/tokenbook', title: 'GitHub' },
       { url: 'https://www.npmjs.com/package/tokenbook', title: 'npm' },
     ],
@@ -51,6 +58,7 @@ const projects = {
     tags: ['Design', 'Development'],
     resourceLinks: [
       { url: '/docs/pbstyles', title: 'docs' },
+      { url: pbstylesCatalog[locale], title: 'Tokenbook' },
       { url: 'https://github.com/prosazhin/pbstyles', title: 'GitHub' },
       { url: 'https://www.npmjs.com/package/@prosazhin/pbstyles', title: 'npm' },
       {
@@ -151,6 +159,6 @@ const projects = {
       },
     ],
   },
-};
+});
 
 export default projects;

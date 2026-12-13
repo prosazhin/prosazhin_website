@@ -29,6 +29,10 @@ const data = [
     priority: 0.8,
   },
   {
+    path: '/tokenbook',
+    priority: 0.8,
+  },
+  {
     path: '/posts',
     priority: 0.7,
   },

@@ -1,34 +1,86 @@
 ---
 title: Tokenbook
-description: Каталог дизайн-токенов DTCG с живыми образцами, сравнением тем и правилами использования.
+description: Редактор, аудит и публикация дизайн-токенов DTCG для веба и мобильных приложений.
 ---
 
-Tokenbook собирает сайт документации из [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) JSON-файлов. В каталоге можно найти токен по имени или значению, увидеть его в интерфейсе, проследить цепочку ссылок и сравнить итоговые значения в светлой и тёмной темах.
+Tokenbook читает JSON-файлы в формате [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/). В каталоге можно найти токен, сравнить его значения в разных темах и проверить контраст. Редактор сохраняет правки в файлах проекта. Вы увидите их в Git.
 
-Например, в демонстрационной дизайн-системе pbstyles карточка `component.button.fill` показывает цвет основной кнопки и ссылку на `color.primary.300`. При смене темы значение меняется, а имя токена в компоненте остаётся прежним. Правила в Markdown объясняют, где применять этот цвет и с каким цветом текста его сочетать.
+[Возможности Tokenbook](/tokenbook) · [Пример каталога pbstyles](https://prosazhin.github.io/pbstyles/) · [npm](https://www.npmjs.com/package/tokenbook) · [GitHub](https://github.com/prosazhin/tokenbook)
 
-[npm](https://www.npmjs.com/package/tokenbook) · [GitHub](https://github.com/prosazhin/tokenbook) · [Пример на токенах pbstyles](https://github.com/prosazhin/tokenbook/tree/main/examples/pbstyles)
+## Требования
 
-## Быстрый старт
+- Node.js от 22.22.0
+- Next.js от 16.4.6
+- React и React DOM от 19.2 до конца ветки 19.x
 
-Используйте Node.js от 22.22.0, Next.js от 16.4.6 и React и React DOM версии 19.2 или новее в линейке 19.x. В папке проекта установите зависимости и запустите мастер:
+## Попробовать на примере
+
+[Откройте пример кнопки](/docs/tokenbook/tokens-and-themes) с готовыми настройками. В нём можно сравнить две темы, проверить контраст и найти в CSS отступ, для которого уже есть токен.
+
+## Подключить свой проект
+
+В корне проекта установите зависимости и запустите мастер. Если у вас уже есть `tokenbook.config.json`, пропустите `init`.
 
 ```bash
-npm install tokenbook next react react-dom
+npm install tokenbook next react@19 react-dom@19
 npx tokenbook init
 ```
 
-Мастер создаст стартовые файлы и откроет настройку в браузере. Для настройки в терминале используйте `npx tokenbook init --terminal`. После настройки запустите `npx tokenbook dev`, чтобы открыть каталог с редактором токенов, правил и конфигурации.
+В интерактивном терминале `init` создаст конфиг и стартовые файлы, затем запустит локальный сайт. Откройте адрес из терминала и выберите источник токенов.
+
+- **Есть файлы DTCG** — укажите путь к палитре и файлам тем.
+- **Есть макет или стили** — [импортируйте переменные](/docs/tokenbook/import) из Figma, Tokens Studio, CSS или YAML.
+- **Начинаете с нуля** — создайте палитру по основному цвету или извлеките значения из кода.
+
+Для настройки в терминале запустите `npx tokenbook init --terminal`. Флаг `--yes` принимает настройки по умолчанию.
+
+## Проверка и запуск каталога
+
+Если мастер уже запустил сайт, остановите его сочетанием `Ctrl+C`. При следующих запусках достаточно команды `dev`.
+
+```bash
+npx tokenbook check
+npx tokenbook dev
+```
+
+Если проверка нашла ошибку, в отчёте будут имя токена и путь к файлу. После запуска откройте адрес из терминала. В разделе «Токены» выберите цвет и проследите, какие компоненты на него ссылаются.
+
+## Руководства
 
 <Cards>
   <Card
-    title='Токены и темы'
-    href='/docs/tokenbook/tokens-and-themes'
-    description='Готовый пример DTCG, две темы, проверка контраста и экспорт CSS.'
+    title='Импорт и настройка'
+    href='/docs/tokenbook/import'
+    description='Как начать с готовых токенов, переменных Figma, CSS или значений из кода.'
   />
   <Card
-    title='Работа с каталогом и публикация'
+    title='Токены и темы'
+    href='/docs/tokenbook/tokens-and-themes'
+    description='Как подключить базовые DTCG-токены, добавить тёмную тему и получить CSS-переменные.'
+  />
+  <Card
+    title='Каталог и редактор'
+    href='/docs/tokenbook/catalog'
+    description='Поиск ближайших значений, карточки токенов, правила и локальная правка.'
+  />
+  <Card
+    title='Аудит и изменения'
+    href='/docs/tokenbook/audit'
+    description='Проверка контраста, шкал и использования в коде. Сравнение с Git и запуск в CI.'
+  />
+  <Card
+    title='Экспорт стилей'
+    href='/docs/tokenbook/export'
+    description='CSS, Tailwind CSS 4, SCSS, Less, SwiftUI и Android из одного набора токенов.'
+  />
+  <Card
+    title='Публикация каталога'
     href='/docs/tokenbook/workflow'
-    description='Правила, импорт, проверки в CI, статический сайт, Next.js и MCP.'
+    description='Статический сайт, GitHub Pages, Next.js App Router и сервер с MCP.'
+  />
+  <Card
+    title='Контекст для ИИ и MCP'
+    href='/docs/tokenbook/context'
+    description='Какие файлы передать агенту и как запросить значения и контраст через MCP.'
   />
 </Cards>

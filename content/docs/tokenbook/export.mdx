@@ -1,0 +1,71 @@
+---
+title: Экспорт стилей
+description: CSS, Tailwind CSS 4, SCSS, Less, SwiftUI и Android из одного набора токенов.
+---
+
+## Выберите файлы
+
+В `tokenbook.config.json` добавьте `generate`. Оставьте форматы, которые нужны проекту. Пути считаются от папки конфига.
+
+```json
+{
+  "generate": [
+    { "format": "css", "path": "styles/tokens.css" },
+    { "format": "tailwind", "path": "styles/theme.css" },
+    { "format": "scss", "path": "styles/_tokens.scss" },
+    { "format": "less", "path": "styles/tokens.less" },
+    { "format": "swift", "path": "styles/Tokens.swift" },
+    { "format": "android", "path": "styles/tokens.xml" }
+  ]
+}
+```
+
+1. Запустите `npx tokenbook dev` и откройте страницу «CSS».
+2. Выберите файл. Для CSS можно посмотреть каждую тему отдельно.
+3. Скопируйте фрагмент или сохраните файл. Для записи на диск укажите `path` в конфиге.
+
+## Экспорт из Node.js
+
+Сохраните код в `export.mjs` рядом с конфигом. Команда `node export.mjs` запишет файлы из `generate` без запуска редактора. Генератор заменяет содержимое файлов, поэтому укажите для них отдельные пути.
+
+```js
+import { writeGenerated } from 'tokenbook';
+
+await writeGenerated('tokenbook.config.json');
+```
+
+Чтобы посмотреть CSS всех тем без записи на диск, замените содержимое скрипта.
+
+```js
+import { cssFile, loadTokenbook } from 'tokenbook';
+
+const model = await loadTokenbook('tokenbook.config.json');
+console.log(cssFile(model));
+```
+
+## Веб
+
+В [примере с двумя темами](/docs/tokenbook/tokens-and-themes) переменная `--ui-button-bg` принимает значение `#2563eb` в `:root` и `#60a5fa` в `[data-theme="dark"]`. В компоненте достаточно `background: var(--ui-button-bg)`.
+
+Для Tailwind CSS 4 подключите оба файла после Tailwind:
+
+```css
+@import 'tailwindcss';
+@import './styles/tokens.css';
+@import './styles/theme.css';
+```
+
+Для заливки генератор создаёт `--color-button-bg: var(--ui-button-bg)` внутри `@theme inline`. Кнопка с классом `bg-button-bg` меняет цвет вместе с темой.
+
+Переменные SCSS и Less тоже ссылаются на CSS-переменные. Подключите `tokens.css` в приложении, а в стилях используйте `$ui-button-bg` или `@ui-button-bg`.
+
+## iOS и Android
+
+| Платформа | Основная тема              | Тёмная тема                     |
+| --------- | -------------------------- | ------------------------------- |
+| SwiftUI   | `Tokens.Colors.uiButtonBg` | `Tokens.Colors.Dark.uiButtonBg` |
+| Android   | `@color/ui_button_bg`      | `@color/ui_button_bg_dark`      |
+
+В мобильных файлах цвета уже вычислены. Выберите нужное значение в коде приложения. Проверьте сгенерированные файлы перед подключением. Например, для экспорта цвета генератору нужно преобразовать его в sRGB.
+
+[Сравнить фрагменты шести файлов](/tokenbook#export)

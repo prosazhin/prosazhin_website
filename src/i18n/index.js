@@ -12,6 +12,7 @@ import enPrivacy from '@/i18n/locales/en/privacy.json';
 import enProjects from '@/i18n/locales/en/projects.json';
 import enSkills from '@/i18n/locales/en/skills.json';
 import enTailwindDictionary from '@/i18n/locales/en/tailwind-dictionary.json';
+import enTokenbook from '@/i18n/locales/en/tokenbook.json';
 import ruCareer from '@/i18n/locales/ru/career.json';
 import ruCollaboration from '@/i18n/locales/ru/collaboration.json';
 import ruCommon from '@/i18n/locales/ru/common.json';
@@ -22,6 +23,7 @@ import ruPrivacy from '@/i18n/locales/ru/privacy.json';
 import ruProjects from '@/i18n/locales/ru/projects.json';
 import ruSkills from '@/i18n/locales/ru/skills.json';
 import ruTailwindDictionary from '@/i18n/locales/ru/tailwind-dictionary.json';
+import ruTokenbook from '@/i18n/locales/ru/tokenbook.json';
 
 export const i18nConfig = {
   locales: ['ru', 'en'],
@@ -41,6 +43,7 @@ const NAMESPACES = [
   'design-system',
   'collaboration',
   'tailwind-dictionary',
+  'tokenbook',
 ];
 
 // Обычные (не через import()) импорты: под Turbopack в dev-режиме динамический
@@ -60,6 +63,7 @@ const NAMESPACE_RESOURCES = {
     'design-system': ruDesignSystem,
     collaboration: ruCollaboration,
     'tailwind-dictionary': ruTailwindDictionary,
+    tokenbook: ruTokenbook,
   },
   en: {
     common: enCommon,
@@ -72,6 +76,7 @@ const NAMESPACE_RESOURCES = {
     'design-system': enDesignSystem,
     collaboration: enCollaboration,
     'tailwind-dictionary': enTailwindDictionary,
+    tokenbook: enTokenbook,
   },
 };
 

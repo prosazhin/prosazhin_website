@@ -1,68 +1,100 @@
 ---
-title: Работа с каталогом и публикация
-description: Правила использования токенов, импорт, проверки в CI и способы публикации.
+title: Публикация каталога
+description: Статический сайт, GitHub Pages, Next.js App Router и сервер с MCP.
 ---
 
-## Правила рядом с токенами
+## Подготовить сборку
 
-В режиме `npx tokenbook dev` можно менять значения токенов и правила из интерфейса. Tokenbook записывает правки в файлы проекта, так что их можно посмотреть в Git и отправить на ревью вместе с изменениями компонентов.
+В локальном режиме `npx tokenbook dev` доступны [редактор](/docs/tokenbook/catalog), [импорт](/docs/tokenbook/import), настройки и помощь. После [проверки изменений](/docs/tokenbook/audit) выберите, что увидят читатели.
 
-Общие правила положите в `rules/index.md`, а правила конкретного токена — в файл с его полным именем. Например, в `rules/color.text.primary.md` из [примера с двумя темами](/docs/tokenbook/tokens-and-themes) можно описать допустимый фон:
+Пример полей `tokenbook.config.json` для сайта на двух языках со ссылкой на предыдущую версию:
 
-```markdown
-# Основной текст
-
-Используйте {color.text.primary} для основного текста на {color.surface.page}.
+```json
+{
+  "brand": { "name": "Studio", "logo": "logo.svg", "logoDark": "logo-dark.svg" },
+  "locale": "ru",
+  "locales": ["ru", "en"],
+  "versions": [
+    { "name": "latest", "url": "/" },
+    { "name": "1.0", "url": "/v1/" }
+  ],
+  "publish": { "changelog": false },
+  "mcp": "off"
+}
 ```
 
-Ссылки в фигурных скобках открывают карточки токенов. Для отдельных страниц, например руководства по цвету, создайте Markdown-файлы в `pages/`.
+| Поле       | Что указать                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| `brand`    | Название и пути к логотипам относительно конфига. Если логотипа нет, уберите `logo` и `logoDark` |
+| `locale`   | Язык интерфейса по умолчанию                                                                     |
+| `locales`  | Языки в переключателе. Свои переводы подключите через `translations`                             |
+| `versions` | Названия и адреса версий. Каждую версию соберите и разместите отдельно                           |
 
-## Импорт токенов
+`publish` управляет составом страниц. Чтобы исключить раздел из сборки и файлов для ИИ, укажите `"hidden": true` в соответствующем элементе `sections`. Доступ к закрытому сайту настраивайте на хостинге.
 
-Если цвета уже записаны как CSS-переменные, можно начать с них:
+## Языки интерфейса
 
-```bash
-npx tokenbook import css ./styles/theme.css --out tokens/imported
-```
+В Tokenbook есть русский, английский, немецкий, испанский, французский, португальский и китайский языки. В `locales` укажите языки для публикации, а в `locale` — язык по умолчанию.
 
-Импорт создаёт DTCG JSON. Подключите базовые файлы импорта в `source`, а файлы с переопределениями — в соответствующие темы. Для других источников команда `import` принимает форматы `tokens-studio`, `figma-variables` и `yaml`.
+Чтобы добавить свой язык, запустите `npx tokenbook dev` и откройте настройки языков. Скачайте шаблон JSON и переведите значения, оставив ключи без изменений. Укажите код языка, загрузите перевод и сохраните настройки. Непереведённые подписи останутся на английском.
 
-## Проверки и изменения
-
-| Команда                         | Когда запускать                                                                                                                        |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx tokenbook check --strict`  | В CI перед сборкой. Проверяет типы, значения и ссылки. Предупреждения тоже дают ненулевой код выхода.                                  |
-| `npx tokenbook audit`           | При изменении палитры или шкал. Проверяет настроенные пары на контраст и показывает проблемы в значениях токенов.                      |
-| `npx tokenbook usage ./src`     | Перед удалением или переименованием токена. Ищет обращения к CSS-переменным и совпадения с вручную заданными значениями.               |
-| `npx tokenbook diff --git HEAD` | Перед коммитом. Показывает разницу между текущими токенами и версией в Git. Добавьте `--record`, чтобы записать её в журнал изменений. |
-
-## Публикация
-
-**Отдельный статический сайт.** Запустите сборку и загрузите содержимое `tokenbook-static/` на хостинг. Если каталог доступен по вложенному адресу, например `/design-tokens/`, задайте `--base-path /design-tokens` при сборке.
+## Статический сайт
 
 ```bash
 npx tokenbook build
 ```
 
-**В существующем Next.js-приложении.** Создайте маршрут App Router, например `app/design-tokens/[[...slug]]/page.tsx`:
+Загрузите содержимое `tokenbook-static/` на хостинг. Если сайт будет жить в `/design-tokens/`, используйте `npx tokenbook build --base-path /design-tokens`. Для первой сборки выберите новую или пустую папку через `--out` или `output`. Проверочная сборка `build --check` работает во временной папке.
 
-```tsx
+При повторной сборке Tokenbook сохраняет файлы, которые вы добавили вручную, например `CNAME`. Если путь нового файла совпадёт с таким файлом, сборка остановится. Предыдущий сайт останется на месте.
+
+Для локального просмотра сборки без MCP выполните команду ниже. Если при сборке вы задавали `--base-path` и `--out`, добавьте их с теми же значениями.
+
+```bash
+npx tokenbook start --host 127.0.0.1 --port 8080 --no-mcp
+```
+
+## GitHub Pages
+
+В новом проекте запустите `npx tokenbook init --github`. Проверьте `basePath` по имени репозитория и добавьте `.github/workflows/tokenbook.yml` в Git. В GitHub выберите **Settings → Pages → Source → GitHub Actions**. Шаблон проверяет токены и собирает статический сайт с `--no-mcp`.
+
+## Next.js App Router
+
+Создайте общий экземпляр для страницы и обработчиков. Здесь каталог открывается на `/design-tokens`, а краткий указатель доступен на `/design-tokens/llms.txt`.
+
+```ts
+// app/design-tokens/tokenbook.ts
 import { createTokenbook } from 'tokenbook/next';
 
-const tokenbook = createTokenbook({
+export const tokenbook = createTokenbook({
   config: 'tokenbook.config.json',
   route: '/design-tokens',
+  contextUrl: '/design-tokens',
 });
+```
+
+```tsx
+// app/design-tokens/[[...slug]]/page.tsx
+import { tokenbook } from '../tokenbook';
 
 export const generateStaticParams = tokenbook.generateStaticParams;
 export const generateMetadata = tokenbook.generateMetadata;
 export default tokenbook.Page;
 ```
 
-## Контекст для ИИ и MCP
+```ts
+// app/design-tokens/llms.txt/route.ts
+import { tokenbook } from '../tokenbook';
 
-Статическая сборка по умолчанию содержит `DESIGN.md`, `tokens.json`, `tokens.md`, `llms.txt` и `llms-full.txt`. Ссылки на них доступны на странице «Контекст для ИИ». Чтобы сохранить те же файлы отдельно, запустите `npx tokenbook context --out public/tokens`.
+export const GET = tokenbook.contextRoute('llms.txt');
+```
 
-Для запросов через MCP соберите каталог и запустите `npx tokenbook start --port 8080` на хостинге с Node.js. Подключите `/mcp` в клиенте с поддержкой MCP по HTTP. Агент сможет найти токен по имени, посмотреть его значения в темах или проверить контраст.
+Стили подключаются автоматически. Создайте аналогичные обработчики для остальных нужных [файлов контекста](/docs/tokenbook/context). Если приложение использует `basePath`, передайте его в `createTokenbook` и учтите в `contextUrl`.
 
-[Полное руководство на GitHub](https://github.com/prosazhin/tokenbook/blob/main/README.ru.md) · [Пример проекта pbstyles](https://github.com/prosazhin/tokenbook/tree/main/examples/pbstyles)
+Для `output: 'export'` добавьте `export const dynamicParams = false` на страницу и `export const dynamic = 'force-static'` в обработчики файлов. Для `output: 'standalone'` включите конфиг, токены, правила и Markdown-страницы в `outputFileTracingIncludes`.
+
+## Node.js и MCP
+
+Для HTTP MCP поменяйте `mcp` в примере на `"public"`. Запустите `npx tokenbook build`, затем `npx tokenbook start --port 8080`. Если при сборке задавали `--out`, передайте тот же путь в `start`. [Проверить подключение MCP](/docs/tokenbook/context).
+
+Вместе со сборкой разместите на сервере конфиг и исходники проекта. MCP читает актуальные исходники. По умолчанию `start` слушает все сетевые интерфейсы. Ограничьте доступ на хостинге или отключите MCP флагом `--no-mcp`.

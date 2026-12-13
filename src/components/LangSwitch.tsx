@@ -17,6 +17,11 @@ const LangSwitch = () => {
 
   const switchLocale = (newLocale: string) => {
     setLocaleCookie(newLocale);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('lang')) {
+      url.searchParams.set('lang', newLocale);
+      window.history.replaceState(null, '', url);
+    }
     router.refresh();
   };
 

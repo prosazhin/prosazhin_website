@@ -7,7 +7,7 @@ import { Tag } from '@prosazhin/pbcomponents';
 // пропом из серверного компонента (resume/index.jsx) в клиентский Tag напрямую.
 // Стиль карточки такой же, как у некрупных карточек на /projects (List.tsx),
 // но без градации по размеру — здесь все карточки однотипные.
-const ProjectCard = ({ title, description, resourceLinks }) => (
+const ProjectCard = ({ title, description, href, resourceLinks }) => (
   <div className='group border-secondary-200 hover:border-primary-300 rounded-16 relative flex w-full flex-col gap-y-16 border px-24 pt-20 pb-24 transition-colors duration-150'>
     <div className='flex w-full flex-1 flex-col gap-y-4'>
       <h3 className='text-basic-400 group-hover:text-primary-400 text-tm24 w-full transition-colors duration-150'>
@@ -20,7 +20,7 @@ const ProjectCard = ({ title, description, resourceLinks }) => (
     {resourceLinks.length > 0 && (
       <ul className='flex w-full flex-row flex-wrap gap-4'>
         {resourceLinks
-          .filter((link) => !link.url.startsWith('/docs/'))
+          .filter((link) => link.url !== href)
           .map((link) => (
             <li key={link.url}>
               <Tag
@@ -29,8 +29,8 @@ const ProjectCard = ({ title, description, resourceLinks }) => (
                 theme='border'
                 rightIcon={LinkIcon}
                 href={link.url}
-                target='_blank'
-                rel='noreferrer'
+                target={link.url.startsWith('/') ? undefined : '_blank'}
+                rel={link.url.startsWith('/') ? undefined : 'noreferrer'}
                 className='relative! z-20!'
               >
                 {link.title}
@@ -39,12 +39,13 @@ const ProjectCard = ({ title, description, resourceLinks }) => (
           ))}
       </ul>
     )}
-    {resourceLinks[0]?.url && (
+    {href && (
       <a
         className='absolute inset-0 z-10 m-auto h-full w-full'
-        href={resourceLinks[0].url}
-        target='_blank'
-        rel='noreferrer'
+        href={href}
+        aria-label={title}
+        target={href.startsWith('/') ? undefined : '_blank'}
+        rel={href.startsWith('/') ? undefined : 'noreferrer'}
       />
     )}
   </div>

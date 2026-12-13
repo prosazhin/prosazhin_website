@@ -3,49 +3,132 @@ title: Токены и темы
 description: Как подключить базовые DTCG-токены, добавить тёмную тему и получить CSS-переменные.
 ---
 
+## Запустить пример
+
+[Скачайте файлы кнопки (ZIP)](/examples/tokenbook-ru.zip) и распакуйте архив в пустую папку. В ней уже есть конфигурация, поэтому шаг `init` можно пропустить. Проверьте [версию Node.js](/docs/tokenbook) и выполните команды в папке с `tokenbook.config.json`.
+
+```bash
+npm install tokenbook next react@19 react-dom@19
+npx tokenbook check --strict
+npx tokenbook dev
+```
+
+Откройте адрес из терминала. В разделе «Токены» найдите `ui.button.bg` и переключите тему. В карточке останется ссылка на `color.action`, а цвет изменится. Сравните значения обеих тем в [примере CSS](/tokenbook#export).
+
+| Токен                  | Светлая тема                 | Тёмная тема                  |
+| ---------------------- | ---------------------------- | ---------------------------- |
+| Фон `ui.button.bg`     | `color.blue.600` · `#2563eb` | `color.blue.400` · `#60a5fa` |
+| Текст `ui.button.text` | `color.white` · `#ffffff`    | `color.ink` · `#0f172a`      |
+| Контраст               | 5,17:1                       | 7,02:1                       |
+
+В архиве есть [правило для кнопки](/docs/tokenbook/catalog) и [CSS для проверки отступов](/docs/tokenbook/audit). Чтобы собрать каталог вручную, достаточно четырёх файлов ниже.
+
 ## Базовые токены
 
-Запишите общую палитру в `tokens/colors.json`. Она хранит цвета, к которым будут обращаться обе темы.
+```text
+tokenbook.config.json
+tokens/
+  base.json
+  themes/
+    light.json
+    dark.json
+```
+
+### Общие значения
+
+Сохраните палитру, отступ и токены кнопки в `tokens/base.json`.
 
 ```json
 {
   "color": {
     "$type": "color",
-    "palette": {
-      "white": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
-      "ink": { "$value": { "colorSpace": "srgb", "components": [0.09, 0.1, 0.13] } }
+    "blue": {
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1451, 0.38824, 0.92157]
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.23137, 0.5098, 0.96471]
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.37647, 0.64706, 0.98039]
+        }
+      }
+    },
+    "white": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 1.0, 1.0]
+      }
+    },
+    "ink": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.05882, 0.0902, 0.16471]
+      }
+    }
+  },
+  "ui": {
+    "button": {
+      "$type": "color",
+      "bg": {
+        "$value": "{color.action}"
+      },
+      "text": {
+        "$value": "{color.caption}"
+      }
+    }
+  },
+  "space": {
+    "compact": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
     }
   }
 }
 ```
 
-Для светлой темы создайте `tokens/themes/light.json`. Токены `color.surface.page` и `color.text.primary` описывают назначение цвета и ссылаются на палитру.
+### Светлая тема
+
+В `tokens/themes/light.json` задайте синий фон и белую надпись.
 
 ```json
 {
   "color": {
     "$type": "color",
-    "surface": {
-      "page": { "$value": "{color.palette.white}" }
+    "action": {
+      "$value": "{color.blue.600}"
     },
-    "text": {
-      "primary": { "$value": "{color.palette.ink}" }
+    "caption": {
+      "$value": "{color.white}"
     }
   }
 }
 ```
 
-В `tokens/themes/dark.json` поменяйте только ссылки на цвета. Имена токенов останутся одинаковыми в обеих темах.
+### Тёмная тема
+
+В `tokens/themes/dark.json` выберите голубой фон и тёмную надпись. Имена токенов останутся прежними.
 
 ```json
 {
   "color": {
     "$type": "color",
-    "surface": {
-      "page": { "$value": "{color.palette.ink}" }
+    "action": {
+      "$value": "{color.blue.400}"
     },
-    "text": {
-      "primary": { "$value": "{color.palette.white}" }
+    "caption": {
+      "$value": "{color.ink}"
     }
   }
 }
@@ -57,15 +140,23 @@ description: Как подключить базовые DTCG-токены, до�
 
 ```json
 {
-  "title": "Дизайн-система",
-  "locale": "ru",
-  "source": ["tokens/colors.json"],
+  "source": ["tokens/base.json"],
   "themes": {
     "light": ["tokens/themes/light.json"],
     "dark": ["tokens/themes/dark.json"]
   },
-  "contrast": [{ "text": "color.text.primary", "background": "color.surface.page" }],
-  "generate": [{ "format": "css", "path": "styles/tokens.css" }]
+  "contrast": [
+    {
+      "text": "ui.button.text",
+      "background": "ui.button.bg"
+    }
+  ],
+  "generate": [
+    {
+      "format": "css",
+      "path": "styles/tokens.css"
+    }
+  ]
 }
 ```
 
@@ -75,19 +166,19 @@ npx tokenbook audit
 npx tokenbook dev
 ```
 
-В локальном каталоге откройте `/tokens/?token=color.text.primary`. В карточке переключите тему и проследите ссылку от текста к цвету палитры. На странице аудита можно проверить контраст текста на фоне страницы в обеих темах.
+В локальном каталоге откройте `/tokens/?token=ui.button.text`. В карточке переключите тему и проследите ссылку от текста к цвету палитры. На странице аудита можно проверить контраст текста на фоне кнопки в обеих темах.
 
 ## Экспорт стилей
 
-На странице «CSS» в локальном каталоге можно скопировать результат или сохранить его в `styles/tokens.css` по пути из `generate`. Подключите файл в своём приложении и используйте переменные в стилях:
+На странице «CSS» в локальном каталоге можно скопировать результат или сохранить его в `styles/tokens.css` по пути из `generate`. Подключите файл в своём приложении и используйте переменные в стилях.
 
 ```css
-body {
-  color: var(--color-text-primary);
-  background: var(--color-surface-page);
+.button {
+  color: var(--ui-button-text);
+  background: var(--ui-button-bg);
 }
 ```
 
 Первая тема из конфига задаёт значения в `:root`. Для тёмной темы установите `data-theme="dark"` на корневом элементе страницы. Кроме CSS, Tokenbook генерирует тему Tailwind CSS 4 и файлы для SCSS, Less, SwiftUI и Android.
 
-[Работа с каталогом и публикация](/docs/tokenbook/workflow) · [Поля конфигурации на GitHub](https://github.com/prosazhin/tokenbook/blob/main/README.ru.md#настройка)
+[Экспорт для веба и мобильных приложений](/docs/tokenbook/export) · [Аудит и изменения](/docs/tokenbook/audit)

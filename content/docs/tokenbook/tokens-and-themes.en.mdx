@@ -3,49 +3,132 @@ title: Tokens and themes
 description: Connect base DTCG tokens, add a dark theme, and export CSS custom properties.
 ---
 
+## Run the example
+
+[Download the button files (ZIP)](/examples/tokenbook-en.zip) and extract them into an empty folder. The archive includes a config, so skip `init`. Check the [Node.js requirements](/docs/tokenbook) and run these commands next to `tokenbook.config.json`.
+
+```bash
+npm install tokenbook next react@19 react-dom@19
+npx tokenbook check --strict
+npx tokenbook dev
+```
+
+Open the URL from your terminal. Under Tokens, find `ui.button.bg` and switch themes. The reference stays on `color.action` while the color changes. Compare both themes in the [CSS example](/tokenbook#export).
+
+| Token                 | Light theme                  | Dark theme                   |
+| --------------------- | ---------------------------- | ---------------------------- |
+| Fill `ui.button.bg`   | `color.blue.600` · `#2563eb` | `color.blue.400` · `#60a5fa` |
+| Text `ui.button.text` | `color.white` · `#ffffff`    | `color.ink` · `#0f172a`      |
+| Contrast              | 5.17:1                       | 7.02:1                       |
+
+The archive includes a [button rule](/docs/tokenbook/catalog) and [CSS for the usage check](/docs/tokenbook/audit). To build the catalog by hand, start with the four files below.
+
 ## Base tokens
 
-Save the shared palette in `tokens/colors.json`. It stores the colors both themes will reference.
+```text
+tokenbook.config.json
+tokens/
+  base.json
+  themes/
+    light.json
+    dark.json
+```
+
+### Shared values
+
+Save the palette, spacing and button tokens in `tokens/base.json`.
 
 ```json
 {
   "color": {
     "$type": "color",
-    "palette": {
-      "white": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
-      "ink": { "$value": { "colorSpace": "srgb", "components": [0.09, 0.1, 0.13] } }
+    "blue": {
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1451, 0.38824, 0.92157]
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.23137, 0.5098, 0.96471]
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.37647, 0.64706, 0.98039]
+        }
+      }
+    },
+    "white": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 1.0, 1.0]
+      }
+    },
+    "ink": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.05882, 0.0902, 0.16471]
+      }
+    }
+  },
+  "ui": {
+    "button": {
+      "$type": "color",
+      "bg": {
+        "$value": "{color.action}"
+      },
+      "text": {
+        "$value": "{color.caption}"
+      }
+    }
+  },
+  "space": {
+    "compact": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
     }
   }
 }
 ```
 
-Create `tokens/themes/light.json` for the light theme. The `color.surface.page` and `color.text.primary` tokens describe what each color is for and reference the palette.
+### Light theme
+
+Set a blue background and white label in `tokens/themes/light.json`.
 
 ```json
 {
   "color": {
     "$type": "color",
-    "surface": {
-      "page": { "$value": "{color.palette.white}" }
+    "action": {
+      "$value": "{color.blue.600}"
     },
-    "text": {
-      "primary": { "$value": "{color.palette.ink}" }
+    "caption": {
+      "$value": "{color.white}"
     }
   }
 }
 ```
 
-In `tokens/themes/dark.json`, change the color references. Both themes use the same token names.
+### Dark theme
+
+Set a light blue background and dark label in `tokens/themes/dark.json`. Keep the same token names.
 
 ```json
 {
   "color": {
     "$type": "color",
-    "surface": {
-      "page": { "$value": "{color.palette.ink}" }
+    "action": {
+      "$value": "{color.blue.400}"
     },
-    "text": {
-      "primary": { "$value": "{color.palette.white}" }
+    "caption": {
+      "$value": "{color.ink}"
     }
   }
 }
@@ -57,15 +140,23 @@ In `tokenbook.config.json`, set the shared palette, the files for both themes, a
 
 ```json
 {
-  "title": "Design system",
-  "locale": "en",
-  "source": ["tokens/colors.json"],
+  "source": ["tokens/base.json"],
   "themes": {
     "light": ["tokens/themes/light.json"],
     "dark": ["tokens/themes/dark.json"]
   },
-  "contrast": [{ "text": "color.text.primary", "background": "color.surface.page" }],
-  "generate": [{ "format": "css", "path": "styles/tokens.css" }]
+  "contrast": [
+    {
+      "text": "ui.button.text",
+      "background": "ui.button.bg"
+    }
+  ],
+  "generate": [
+    {
+      "format": "css",
+      "path": "styles/tokens.css"
+    }
+  ]
 }
 ```
 
@@ -75,19 +166,19 @@ npx tokenbook audit
 npx tokenbook dev
 ```
 
-Open `/tokens/?token=color.text.primary` in the local catalog. Switch themes on the token card and follow the reference to the palette color. The Audit page shows the contrast between the text and the page background in both themes.
+Open `/tokens/?token=ui.button.text` in the local catalog. Switch themes on the token card and follow the reference to the palette color. The Audit page shows the contrast between the text and the button background in both themes.
 
 ## Export styles
 
 On the CSS page in the local catalog, copy the output or save it to the `styles/tokens.css` path configured in `generate`. Import the file in your app and use the custom properties in your styles.
 
 ```css
-body {
-  color: var(--color-text-primary);
-  background: var(--color-surface-page);
+.button {
+  color: var(--ui-button-text);
+  background: var(--ui-button-bg);
 }
 ```
 
 The first theme in the config supplies the values in `:root`. To switch to the dark theme, set `data-theme="dark"` on the root element. Tokenbook can also generate a Tailwind CSS 4 theme and files for SCSS, Less, SwiftUI, and Android.
 
-[Catalog workflow and publishing](/docs/tokenbook/workflow) · [Configuration reference on GitHub](https://github.com/prosazhin/tokenbook#configuration)
+[Export for web and mobile](/docs/tokenbook/export) · [Audit and changes](/docs/tokenbook/audit)

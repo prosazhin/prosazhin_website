@@ -25,9 +25,10 @@
       "details": {
         "frontendSenior": [
           {
-            "text": "Launched 6 new sections of the service.",
+            "text": "Launched 7 new sections of the service.",
             "items": [
               "Order geography — a region and warehouse map on ECharts.",
+              "Supply routes — how shipments are distributed from drop-off points to warehouses.",
               "Query monitoring — product positions for selected search queries.",
               "Positions in shelves — product distribution across recommendation shelves.",
               "Niche analysis — a niche table with filters and drill-down into products.",
@@ -35,13 +36,15 @@
               "Promo banners — targeting, display frequency, and content through Strapi."
             ]
           },
-          "Developed 5 more existing sections: Repricer, Sales, Unit economics, Ad management, and Support tickets.",
+          "Developed 6 existing sections: Repricer, Sales, Unit economics, Ad management, Categories, and Support tickets.",
+          "Added sign-in and registration via Telegram and MAX.",
+          "Added MCP checks for automated review replies to the AI support bot and refined how it hands cases over to human agents.",
           "Rebuilt the public sellmonitor.com website: home page, pricing, marketplace pages, partner program, and SEO pages.",
           "Developed the shared component library on TanStack Table and ECharts."
         ],
         "productDesign": [
-          "Designed the interfaces of 6 new sections of the service: page structure, tables, filters, charts, and user flows — without mockups, directly on the frontend.",
-          "Designed improvements to 5 existing sections during development.",
+          "Designed the interfaces of 7 new sections of the service: page structure, tables, filters, charts, and user flows — without mockups, directly on the frontend.",
+          "Designed improvements to 6 sections, including comparing ad campaign metrics across two periods and exploring products, brands, and stores within a category’s price segment.",
           "Evolved the visual language of the shared component library: tables, charts, loading and empty states."
         ]
       }

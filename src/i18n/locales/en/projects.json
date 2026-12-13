@@ -4,7 +4,7 @@
     {
       "slug": "tokenbook",
       "title": "Tokenbook",
-      "description": "Build a documentation site from DTCG design tokens. Search the catalog, compare themes, edit tokens, check contrast, and export styles."
+      "description": "An editor and searchable catalog for DTCG design tokens. Compare themes, check contrast and generate styles for web, iOS and Android."
     },
     {
       "slug": "design-system",
@@ -20,7 +20,7 @@
     {
       "slug": "pbstyles",
       "title": "pbstyles",
-      "description": "Style and design token library for rapid interface prototyping",
+      "description": "Design tokens and styles for CSS, Less, SCSS and Tailwind CSS 4. Compare light and dark themes in Tokenbook.",
       "role": "Foundation"
     },
     {
