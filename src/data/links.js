@@ -1,6 +1,15 @@
 const links = [
   {
     type: 'link',
+    id: 'm6KqX9tZr7uYb2wN4EpLc',
+    title: 'Rex',
+    description: 'Terminal that lets you resume local and remote sessions across devices',
+    url: 'https://www.superlogical.com/rex',
+    create: '2026-12-14',
+    tags: ['dev', 'tooling'],
+  },
+  {
+    type: 'link',
     id: 'INrGaEaCynzlcmCPzvbCW',
     title: 'Juice-1',
     description: 'AI design tool that turns a brief into a website, web app, or mobile interface',
